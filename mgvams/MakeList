@@ -11,6 +11,7 @@ TARGET = \
   mg_filt_xdt.so \
   mg_filt_noise.so \
   mg_filt_absdelay.so \
+  mg_filt_slew.so \
   mg_filt_transition.so \
   mg_func_analysis.so \
   mg_func_driver.so \
