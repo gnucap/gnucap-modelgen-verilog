@@ -31,7 +31,7 @@ public:
   TData const& deps()const { untested(); assert(_deps); return *_deps; }
 
   int num_states()const override { return int(_num_states); }
-  int num_values()const { return int(_num_values); }
+  int num_values()const override { return int(_num_values); }
   int net_nodes()const override;
   std::string state()const override;
   std::string short_label()const override;

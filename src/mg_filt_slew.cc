@@ -48,6 +48,7 @@ public:
     return label();
   }
 private:
+  int num_values()const override {untested(); return 4;}
   Token* new_token(Module& m, size_t na)const override{
     Filter* f = nullptr;
 

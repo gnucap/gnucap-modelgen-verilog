@@ -26,7 +26,8 @@
 namespace {
 /*--------------------------------------------------------------------------*/
 class DEV_SLEW : public ELEMENT {
-  double* _states{NULL};
+  double* _states{nullptr};
+  double* _values{nullptr};
   int _n_states{0};
   FPOLY1   _i[OPT::_keep_time_steps];
 private:
@@ -84,10 +85,11 @@ DISPATCHER<CARD>::INSTALL d4(&device_dispatcher, "__va_slew", &slew);
 void DEV_SLEW::set_parameters(const std::string& Label, CARD *Owner,
 				   COMMON_COMPONENT *Common, double Value,
 				   int n_states, double states[],
-				   int, const node_t [])
+				   int num_nodes, const node_t [])
 {
   bool first_time = !_states;
   _n_states = n_states;
+  _values = states + (1 + num_nodes/2);
 
   set_label(Label);
   set_owner(Owner);
@@ -114,19 +116,19 @@ bool DEV_SLEW::do_tr()
   }else if( CKT_BASE::_sim->analysis_is_static() ) {
     assert(_sim->_time0 == 0.);
     // std::fill_n(_states+1, _n_states-1, 0.);
-    _states[0] = _states[2];
+    _states[0] = _values[0];
     _states[1] = 1.;
   } else {
     assert (!CKT_BASE::_sim->analysis_is_ac());
-    double slope = ( _states[2] - _i[1].f0 ) / _dt;
+    double slope = ( _values[0] - _i[1].f0 ) / _dt;
     trace3("DEV_SLEW::do_tr", _sim->_time0, _states[2], _dt);
 
     double sl_min, sl_max;
     if(_n_states > 4){
-      sl_max = _states[3];
-      sl_min = _states[4];
+      sl_max = _values[1];
+      sl_min = _values[2];
     }else if(_n_states > 3){
-      sl_max = _states[3];
+      sl_max = _values[1];
       sl_min = -sl_max;
     }else{ untested();
       sl_max = 1e99;
@@ -142,14 +144,14 @@ bool DEV_SLEW::do_tr()
       _states[0] = _i[1].f0 + sl_min * _dt;
       _states[1] = 0.;
     }else{
-      _states[0] = _states[2];
+      _states[0] = _values[0];
       _states[1] = 1.;
     }
 
     _y[0].f1 = slope;
   }
-  _i[0].f0 = _states[0]; // accept?
-  _y[0].f0 = _states[2];
+  _i[0].f0 = _states[0]; // "output"
+  _y[0].f0 = _values[0]; // "input"
   return true;//do_tr_con_chk_and_q();
 }
 /*--------------------------------------------------------------------------*/
@@ -158,10 +160,10 @@ TIME_PAIR DEV_SLEW::tr_review()
   ELEMENT::tr_review();
   double sl_min, sl_max;
   if(_n_states > 4){
-    sl_max = _states[3];
-    sl_min = _states[4];
+    sl_max = _values[1];
+    sl_min = _values[2];
   }else if(_n_states > 3){
-    sl_max = _states[3];
+    sl_max = _values[1];
     sl_min = -sl_max;
   }else{ untested();
     sl_max = 1e99;

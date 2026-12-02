@@ -1917,8 +1917,9 @@ private: // branch state
 public: // states, _b_white_noise_1_p_;
   double _value_b_white_noise_1_p_;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_white_noise_1_p_;
@@ -1929,8 +1930,9 @@ public: // states, _b_white_noise_1_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -3497,8 +3499,9 @@ private: // branch state
 public: // states, _b_white_noise_0_p_;
   double _value_b_white_noise_0_p_;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_white_noise_0_p_;
@@ -3509,8 +3512,9 @@ public: // states, _b_white_noise_0_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -7290,8 +7294,9 @@ private: // branch state
 public: // states, _b_ddt_1_p_;
   double _value_b_ddt_1_p_;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_ddt_1_p_;
@@ -7302,8 +7307,9 @@ public: // states, _b_ddt_1_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -8569,8 +8575,9 @@ private: // branch state
 public: // states, _b_ddt_2_p_;
   double _value_b_ddt_2_p_;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_ddt_2_p_;
@@ -8582,8 +8589,9 @@ public: // states, _b_p_n;
   bool _pot_b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_p_n;

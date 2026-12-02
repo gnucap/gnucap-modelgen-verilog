@@ -44,8 +44,8 @@ private:
     return new FINISH_TASK(*this);
   }
   // Token* new_token(Module& m, size_t na)const override;
-  bool static_code()const override {untested(); return true;}
-  bool is_in_common()const override {untested(); return false;}
+  bool static_code()const override { return true;}
+  bool is_in_common()const override { return false;}
   void make_cc_dev(std::ostream& o)const override {
     o__ "void $finish(int n=1){\n";
     o____ "(void)n;\n";

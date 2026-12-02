@@ -208,11 +208,19 @@ static void make_set_parameters(std::ostream& o, const Element_2& e, std::string
   }
   o << ", 0."; // value
   if (e.state() != "") {
-    o << ", /*states:*/" << e.num_states() << ", " << e.state() << ".ptr()";
+    o << ", /*states:*/" << e.num_states() << " + "
+                         << e.num_values() << ", " << e.state() << ".ptr()";
   }else{ untested();
     o << ", 0, nullptr";
   }
-  o << ", " << e.net_nodes() << ", nodes); // set\n";
+  int net_nodes = e.net_nodes();
+  if(net_nodes){
+  }else if(dynamic_cast<Filter const*>(&e)){
+    net_nodes = 2; // un-hack
+  }else{
+  }
+
+  o << ", " << net_nodes << ", nodes); // set\n";
 }
 /*--------------------------------------------------------------------------*/
 static void map_subdev_nodes(std::ostream& o, const Element_2& e)

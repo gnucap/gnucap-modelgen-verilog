@@ -2165,6 +2165,15 @@ int Branch::net_nodes() const
   return ret;
 }
 /*--------------------------------------------------------------------------*/
+int Branch::num_values() const
+{
+  if(auto f = dynamic_cast<MGVAMS_FILTER const*>(_ctrl)){
+    return f->num_values();
+  }else{
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 int Branch::num_states() const
 {
   int k = 2;
@@ -2177,10 +2186,6 @@ int Branch::num_states() const
     }else{
       ++k;
     }
-  }
-  if(auto f = dynamic_cast<MGVAMS_FILTER const*>(_ctrl)){
-    k += f->num_values();
-  }else{
   }
   return k;
 }
