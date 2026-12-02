@@ -19,6 +19,7 @@ TARGET = \
   mg_func_port.so \
   mg_func_simparam.so \
   mg_func_simparam_str.so \
+  mg_task_finish.so \
   mg_task_random.so \
   mg_func_sys.so \
   mg_task_write.so
