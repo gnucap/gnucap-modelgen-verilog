@@ -22,7 +22,12 @@ test_slw1 #() dut(\2 ,\1 );
 
 spice
 
-Vin 1 0 sin f=1 a=1 delay={-.1}
-.print tran v(nodes)
-.status notime
+Vin 1 0 sin f=1 a=1 delay={-.1} ac 1
+.op
+.print ac vm(1) vm(2)
+.ac 1 64 * 4
+.print tran v(nodes) control(0) iter(0)
 .tran 1
+.print ac vm(1) vm(2)
+.ac 1 64 * 4
+.status notime

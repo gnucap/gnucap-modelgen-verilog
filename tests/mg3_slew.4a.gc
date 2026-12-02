@@ -1,0 +1,28 @@
+attach ./modelgen_2.so
+load ../vams/vsine.so
+
+verilog
+
+`modelgen test_slw3
+module test(p,c);
+	inout p, c;
+	electrical p, c;
+	parameter real gm = 1.0;
+	(* desc="in" *) real vin;
+	analog begin
+		V(p) <+ slew(V(c), 1k, -1k);
+	end
+endmodule
+`endmodelgen
+
+!make test_slw3.so > /dev/null
+attach ./test_slw3.so
+
+test #() dut(s , in);
+vsine #(.freq(1.), .mag(0.2)) v1(in , \0 );
+capacitor #(1u) c1(c ,\0 );
+resistor #(1k) r1(s , c);
+
+`print tran v(nodes) control(0) iter(0)
+`tran 2.3 basic
+status notime

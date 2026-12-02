@@ -173,7 +173,7 @@ TIME_PAIR DEV_SLEW::tr_review()
   if(_n_states <= 3){ untested();
   }else if(_time[0] == 0){
   }else if(_i[0].f0 < _y[0].f0){
-    if(slope_in - sl_max < 0){ untested();
+    if(slope_in - sl_max < 0){
       double cross = (_y[0].f0 - _i[0].f0) / (sl_max - slope_in);
       assert(cross>0);
       double new_evt = _time[0] + cross;

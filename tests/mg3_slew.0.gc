@@ -24,7 +24,7 @@ vsource #(.dc(v)) v1(\1 ,\0 );
 
 list
 
-print dc v(nodes) vin(dut)
+print dc v(nodes) vin(dut) iter(0)
 dc v 0 1 .1
 status notime
 end
