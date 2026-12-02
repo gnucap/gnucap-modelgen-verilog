@@ -57,6 +57,7 @@ protected: // possibly defer to specialisation
   bool _p0_is_cc{false};
 protected:
   explicit DEV_CPOLY_G(const DEV_CPOLY_G& p);
+  explicit DEV_CPOLY_G(COMMON_COMPONENT* c) : ELEMENT(c) {}
 public:
   explicit DEV_CPOLY_G();
   ~DEV_CPOLY_G();
@@ -83,7 +84,7 @@ protected: // override virtual
   COMPLEX  ac_involts()const override	{itested(); return NOT_VALID;}
   COMPLEX  ac_amps()const override	{itested(); return NOT_VALID;}
   node_t& n_(int i)const override {
-    assert(_nN); assert(i>=0); assert(i<net_nodes()); return _nN[i];
+    assert(_nN); assert(i>=0); assert(i<net_nodes() || _nN == ELEMENT::_nodes); return _nN[i];
   }
 
   bool has_iv_probe()const override { untested();return true;}
@@ -91,11 +92,11 @@ protected: // override virtual
   void expand_last()override;
   void expand_current_port(int i, std::string const& n);
 
-#ifdef DTRACE_UNTESTED
-  void set_port_by_index(int i, /*const*/ std::string& s) override {
+  void set_port_by_index(int i, /*const*/ std::string& s) override { untested();
+    // _net_nodes
+    _nN = ELEMENT::_nodes;
     ELEMENT::set_port_by_index(i, s);
   }
-#endif
   void set_param_by_index(int i, std::string&, int j)override {
     assert(i==123457);
     if(j){
@@ -249,7 +250,7 @@ bool DEV_CPOLY_G::do_tr_con_chk_and_q()
 
   assert(_old_values);
   set_converged(conchk(_time, _sim->_time0));
-  _time = _sim->_time0;
+  _time = _sim->_time0; // BUG
   if(converged()){ untested();
     set_converged(conchk(_old_values[0], _values[0], abstol()));
 #ifndef NDEBUG

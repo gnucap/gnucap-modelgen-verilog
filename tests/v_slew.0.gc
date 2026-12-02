@@ -1,0 +1,20 @@
+verilog
+load ../vams/vsine.so
+
+// electrical g;
+ground g;
+
+vsine #(.mag(1), .freq(1)) v1(in, g);
+__va_slew #(.max_pos(100.), .max_neg(-2)) s1(g, s, in, g);
+resistor #(1.) r1(s, g);
+
+dc
+print ac vm(in) vm(s)
+ac 1 64 * 4
+
+print tran vin(s1) out(s1) v(s) clip(s1) y(s1) iof(s1)
+tran 1.7 basic
+
+print ac vm(in) vm(s)
+ac 1 64 * 4
+status notime

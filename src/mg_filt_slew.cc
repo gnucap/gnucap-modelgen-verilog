@@ -32,11 +32,9 @@
 /*--------------------------------------------------------------------------*/
 namespace {
 /*--------------------------------------------------------------------------*/
-static int n_filters;
-/*--------------------------------------------------------------------------*/
 class SLEW : public MGVAMS_FILTER {
-  Module* _m{nullptr};
-  Filter const* _f{nullptr};
+//  Module* _m{nullptr};
+ // Filter const* _f{nullptr};
 public:
   explicit SLEW() : MGVAMS_FILTER() {
     set_label("slew");
@@ -45,52 +43,24 @@ public:
     return new SLEW(*this);
   }
   std::string code_name()const override {
-    return label();
+    return "_b_" + short_label();
   }
+  bool has_tr_advance()const override {return true;}
+  int max_args()const override { return 3;}
+  bool port_hack()const override {return false;}
+  bool is_analog_filter()const override {return true;}
+
+  Node_Ref p()const override { untested(); return _br->p(); }
+  Node_Ref n()const override { untested(); return _br->n(); }
 private:
-  int num_values()const override {untested(); return 4;}
-  Token* new_token(Module& m, size_t na)const override{
-    Filter* f = nullptr;
-
-    std::string filter_code_name = label() + "_" + std::to_string(n_filters++);
-
-    SLEW* cl = clone();
-    {
-      f = new Filter(filter_code_name);
-      f->set_owner(&m);
-      f->set_dev_type("__va_" + label());
-
-      cl->set_label("_" + filter_code_name);
-      cl->set_num_args(na);
-      cl->_m = &m;
-      m.set_tr_advance();
-      m.push_back(cl);
-    }
-
-    f->set_state("_f_" + filter_code_name + "state");
-    f->set_num_states(int(na)+2);
-    f->set_owner(&m);
-    f->set_dev_type("__va_" + label());
-    m.push_back(f);
-    cl->_f = f;
-
-    auto t = new Token_CALL(label(), cl);
-    return t;
-  }
+  int num_values()const override {return int(num_args());}
   void make_cc_dev(std::ostream& o)const override{
-    assert(_f);
-    std::string cn = _f->code_name();
-    int k = int(_f->num_states());
-    o__ "struct {\n"; // _state" << br.code_name();
-    o____ "double _s[" << k << "]; // (s)\n";
-    o____ "double* ptr() {return _s;}\n";
-    o____ "double& operator[](int k) {return _s[k];}\n";
-    o____ "void clear(){std::fill_n(_s+1, " << k-1 << ", 0.);}\n";
-    o__ "}" << cn << "state\n;"; // filter/num_states?
+    std::string cn = _br->code_name();
 
-    o__ "ELEMENT* _f" << label() << "{nullptr};\n";
+//    o__ "ELEMENT* _f" << label() << "{nullptr};\n";
     make_cc_dev_(o);
-    o__ "ddouble " << label() << "__precalc(";
+    o__ "bool _short"+code_name()+"()const {return " << bool(_output) << ";}\n";
+    o__ "ddouble " << code_name() << "__precalc(";
       std::string comma;
       for(size_t n=0; n<num_args(); ++n){
 	o << comma << "ddouble";
@@ -100,34 +70,42 @@ private:
     o____ "return 0.;\n";
     o__ "}\n";
   }
+  Branch const* output()const override;
   void make_assign(std::ostream& o)const {
-    assert(_f);
+    // assert(_f);
+    assert(_br);
     char sign = '+';
-    std::string cn = _f->code_name();
-    o__ "auto& st = d->" << cn << "state;\n";
+    assert(_br);
+    std::string cn = _br->code_name();
+    o__ "auto ar = d->_st" << cn << ".args(); // state;\n";
+    o__ "auto st = d->_st" << cn << ".ptr(); // state;\n";
     if(num_args() > 1){
-      o__ "st[3] = t1;\n";
-      o__ "trace1(\"slew\", st[3]);\n";
+      o__ "ar[1] = t1; // max_pos\n";
     }else{
     }
     if(num_args() > 2){
-      o__ "st[4] = t2;\n";
-      o__ "trace1(\"slew\", st[4]);\n";
+      o__ "ar[2] = t2; // max_neg\n";
     }else{
     }
-    o__ "st[2] = " << sign << " " << "t0.value();\n";
+    o__ "ar[0] = " << sign << " " << "t0.value();\n";
     o__ "assert(d->" << cn << ");\n";
     o__ "d->" << cn << "->do_tr();\n";
     o__ "t0.set_value(st[0]);\n";
-    o__ "t0.chain(st[1]);\n";
-    o__ "trace3(\"slew\", st[0], st[1], st[2]);\n";
+    o__ "t0.chain(st[1]);\n"; // BUG.
+    o__ "trace4(\"slew ar\", ar[0], ar[1], ar[2], st[0]);\n";
+
+      if(_br->is_short()){
+	// output sent to other branch
+      }else{
+	o____ "t0[d_potential" << cn << "] = 1.;\n";
+      }
 
     o__ "assert(t0 == t0);\n";
     o__ "return t0;\n";
   }
   void make_cc_common(std::ostream&)const override{}
   void make_cc_dev_(std::ostream& o)const{
-    o__ " /*dev*/ ddouble " << label() << "(";
+    o__ " /*dev*/ ddouble " << code_name() << "(";
       std::string comma;
       for(size_t n=0; n<num_args(); ++n){
 	o << comma << "ddouble t" << n;
@@ -137,10 +115,10 @@ private:
   }
   void make_cc_impl(std::ostream&o)const override{
     assert(_m); // owner?
-    assert(_f);
+   // assert(_f);
     std::string id = _m->identifier().to_string();
     o << "MOD_" << id << "::ddouble";
-    o << " MOD_" << id << "::" << label() << "(";
+    o << " MOD_" << id << "::" << code_name() << "(";
     std::string comma;
     for(size_t n=0; n<num_args(); ++n){
       o << comma << "ddouble t" << n;
@@ -154,9 +132,20 @@ private:
       "/*--------------------------------------"
       "------------------------------------*/\n";
   }
+public: // HACK
+  Branch* branch()const override { return _br; }
 } slew;
 DISPATCHER<FUNCTION>::INSTALL d_slew(&function_dispatcher, "slew", &slew);
 /*--------------------------------------------------------------------------*/
+}
+/*--------------------------------------------------------------------------*/
+Branch const* SLEW::output() const
+{
+  if(_output){
+    return _output;
+  }else{
+    return _br;
+  }
 }
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
