@@ -16,6 +16,7 @@ TARGET = \
   d_va_laplace.so \
   d_va_noise.so \
   d_va_slew.so \
+  d_va_vcd.so \
   d_va_zi.so \
   d_vaflow.so \
   d_vapot_br.so \

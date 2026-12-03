@@ -1,0 +1,45 @@
+attach ./modelgen_2.so
+attach vams/vsine.so
+
+verilog
+
+`modelgen test_vcd00
+module clock(ck);
+	logic ck, en;
+	output ck;
+	reg en;
+   parameter integer n = 200;
+	real m;
+
+	initial en = 0;
+
+	always @(timer(1n)) begin
+		en = 1;
+	end
+	assign #n ck = !(ck & en);
+endmodule
+
+list
+
+!make test_vcd00.so > /dev/null
+attach ./test_vcd00.so
+
+module tb(p, n, e);
+	logic p, n;
+	electrical e;
+	inv i1 (n, p);
+	__vcddump #(.filename("v1.vcd")) t1(n, p, e);
+	clock #() c1(p);
+endmodule
+
+tb t(p, n, e);
+vsine #(.freq(1e6)) v1(e, \0 );
+
+.model logic logic
+
+`print tran l(n) l(p) v(e) control(0) iter(0)
+`tran 1u basic
+status notime
+!echo
+!tail +3 v1.vcd
+end
