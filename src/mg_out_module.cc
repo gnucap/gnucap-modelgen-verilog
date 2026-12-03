@@ -1486,12 +1486,13 @@ static void make_module_expand(std::ostream& o, Module const& m)
   }
 
   o << "\n";
-  o__ "// clone filters\n";
 #if 1
-  for (auto i: m.circuit()->filters()){
+  o__ "// clone filters\n";
+  for (auto i: m.circuit()->filters()){ untested();
+    unreachable();
     if(i->has_branch()){ untested();
       unreachable();
-    }else{
+    }else{ untested();
       make_module_expand_one_branch(o, *i, m);
     }
   }
