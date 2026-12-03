@@ -128,7 +128,7 @@ void Paramset::parse(CS& f)
   std::string desc="0";
   if(attr.has_attributes(tag_t(this))) {
     ATTRIB_LIST_p const& a = attr.attributes(tag_t(this));
-    desc = a->operator[](std::string("desc"));
+    desc = a->operator[](std::string("desc "));
   }else{
   }
   if(desc!="0"){

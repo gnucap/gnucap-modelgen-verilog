@@ -151,6 +151,7 @@ static void make_tr_needs_eval(std::ostream& o, const Module& m)
 /*--------------------------------------------------------------------------*/
 // code.cc
 bool is_output_var(tag_t t);
+int multiplicity(tag_t t);
 /*--------------------------------------------------------------------------*/
 static void make_tr_probe_num(std::ostream& o, const Module& m)
 {
@@ -165,7 +166,15 @@ static void make_tr_probe_num(std::ostream& o, const Module& m)
 	// not a probe.
       }else if(is_output_var(tag_t(p))) {
 	o__ "if(n == \"" << v.first << "\"){\n";
-	o____ "return _v_._" << p->name() << ";\n";
+	o____ "return _v_._" << p->name();
+	int mm = multiplicity(tag_t(p));
+	if(mm > 0) { untested();
+	  o << " * mfactor()";
+	}else if(mm < 0) { untested();
+	  o << " / mfactor()";
+	}else{ untested();
+	}
+	o << ";\n";
 	o__ "}\n";
       }else{
       }

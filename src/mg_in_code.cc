@@ -316,16 +316,38 @@ void Variable_Decl::dump(std::ostream& o)const
   }
 }
 /*--------------------------------------------------------------------------*/
+int multiplicity(tag_t t)
+{
+  if(attr.has_attributes(t)) { untested();
+    ATTRIB_LIST_p const& a = attr.attributes(t);
+    std::string m = a->operator[](std::string("multiplicity "));
+    if(m == "0"){ untested();
+      return 0;
+    }else if(m=="multiply"){ untested();
+      return 1;
+    }else if(m=="divide"){ untested();
+      return -1;
+    }else if(m=="none"){ untested();
+      return 0;
+    }else{ untested();
+      error(bWARNING, "invalid multiplicity: " + m + "\n");
+      return 0;
+    }
+  }else{ untested();
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 bool is_output_var(tag_t t)
 {
-  if(attr.has_attributes(t)) {
+  if(attr.has_attributes(t)) { untested();
     ATTRIB_LIST_p const& a = attr.attributes(t);
-    if(   a->operator[](std::string("desc")) != "0"
-	||a->operator[](std::string("units")) != "0") {
+    if(   a->operator[](std::string("desc ")) != "0"
+	||a->operator[](std::string("units ")) != "0") {
       return true;
-    }else{
+    }else{ untested();
     }
-  }else{
+  }else{ untested();
   }
   return false;
 }
