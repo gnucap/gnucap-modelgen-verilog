@@ -103,14 +103,27 @@ static void make_one_node_load(std::ostream& o, Node const& V)
 {
   if(V.is_used()) {
     assert(V.is_discrete());
-    o__ "const va::LNR _v_" << V.code_name() <<
+    o__ "/*const*/ va::LNR _v_" << V.code_name() <<
       "(m->n_(MOD__::" << V.code_name() << ")); // load\n";
   }else{
     o__ "if(m->n_(MOD__::" << V.code_name() << ").n_() == &ground_node){\n";
     o____ "incomplete();\n";
     o__ "}\n";
-    o__ "const va::LNR _v_" << V.code_name() <<
+    o__ "/*const*/ va::LNR _v_" << V.code_name() <<
       "(m->n_(MOD__::" << V.code_name() << ")); // load. unused?\n";
+  }
+}
+/*--------------------------------------------------------------------------*/
+static void make_node_t_ref(std::ostream& o, Node const& V)
+{
+  if(V.is_used()) {
+  }else{
+  }
+  assert(!V.is_discrete());
+  if(V.code_name() != "n_"){
+    o__ "node_t& _v_" << V.code_name() << " = m->n_(MOD__::" << V.code_name() << ");\n";
+  }else{
+    // ground?
   }
 }
 /*--------------------------------------------------------------------------*/
@@ -160,13 +173,14 @@ static void make_node_loads(std::ostream& o, const Module& m)
 {
   for(Node const* n : m.circuit()->nodes()){
     assert(n);
-    if(n->is_reg()){
+    if(n->is_discrete()) {
       assert(!n->is_ground());
       make_one_node_load(o, *n);
-    }else if(n->is_discrete()) {
+    }else if(n->is_reg()){ untested();
       assert(!n->is_ground());
       make_one_node_load(o, *n);
     }else{
+      make_node_t_ref(o, *n);
     }
   }
 }

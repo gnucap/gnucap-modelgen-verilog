@@ -114,11 +114,11 @@ DEV_VCDDUMP::DEV_VCDDUMP(DEV_VCDDUMP const& p) : COMPONENT(p),
 /*--------------------------------------------------------------------------*/
 DEV_VCDDUMP::~DEV_VCDDUMP()
 {
-  if (_out.is_open()) { untested();
+  if (_out.is_open()) {
     _out.close();
     if (_out.fail()) { untested();
       // error(bDANGER, long_label() + " failed to close\n");
-    }else{ untested();
+    }else{
     }
   }else{
   }
@@ -204,7 +204,7 @@ void DEV_VCDDUMP::set_parameters(const std::string& Label, CARD *Owner,
 void DEV_VCDDUMP::precalc_last()
 {
   CARD_LIST* scope;
-  if(owner()){ untested();
+  if(owner()){
     scope = owner()->subckt();
   }else{ untested();
     scope = &CARD_LIST::card_list;
@@ -276,7 +276,7 @@ void DEV_VCDDUMP::initial()
   std::string date_text = date ? date : "unknown";
   while (!date_text.empty()
       && (date_text[date_text.size() - 1] == '\n'
-	|| date_text[date_text.size() - 1] == '\r')) { untested();
+	|| date_text[date_text.size() - 1] == '\r')) {
     date_text.erase(date_text.size() - 1);
   }
   _out << "$date " << date_text << " $end\n";
@@ -349,7 +349,7 @@ char logic_value(LOGIC_NODE_BASE const& n)
 }
 /*--------------------------------------------------------------------------*/
 void DEV_VCDDUMP::tr_advance()
-{ untested();
+{
   COMPONENT::tr_advance();
   bool q = false;
   assert(int(_change.size()) == matrix_nodes());
@@ -418,8 +418,8 @@ std::string real_value(double value)
  * It sets up and queues transitions, and sometimes determines logic states.
  */
 void DEV_VCDDUMP::tr_accept()
-{ untested();
-  if(!_sim->_time0){ untested();
+{
+  if(!_sim->_time0){
     if(int(_change.size()) < matrix_nodes()){
       _change.resize(matrix_nodes());
       // initial?
@@ -462,7 +462,7 @@ void DEV_VCDDUMP::tr_accept()
 }
 /*--------------------------------------------------------------------------*/
 void DEV_VCDDUMP::tr_final()
-{ untested();
+{
   _out.flush();
 }
 /*--------------------------------------------------------------------------*/

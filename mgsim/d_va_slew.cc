@@ -170,9 +170,9 @@ private: // override virtual
   void expand_first()override {
     DEV_CPOLY_G::expand_first();
     _n_ports = 2; // net_nodes()/2; // BUG. current?
-    if(!DEV_CPOLY_G::_values){ untested();
+    if(!DEV_CPOLY_G::_values){
       DEV_CPOLY_G::_values = new double[_n_ports + 1]; // memory leak
-    }else{ untested();
+    }else{
     }
   }
   // void	   tr_iwant_matrix() override;
@@ -301,11 +301,11 @@ void DEV_SLEW::tr_load()
 {
   if(_values) {
     // "legacy". no ports. WIP
-  }else if(clip()){ untested();
+  }else if(clip()){
     assert(!_m0.c1);
     tr_load_active();
     tr_load_source(); // "cs" only c0.
-  }else{ untested();
+  }else{
     tr_load_active(); // "vccs" only c1.
     assert(!_m0.c0);
     tr_load_source();
@@ -346,7 +346,7 @@ bool DEV_SLEW::do_tr()
     trace4("DEV_SLEW::do_tr0", _sim->_time0, _states[2], _dt, tr_involts());
 
     double sl_min, sl_max;
-    if(!_values){ untested();
+    if(!_values){
       sl_max = cc->_max_pos;
       sl_min = cc->_max_neg;
     }else if(_n_values > 2){
@@ -479,7 +479,7 @@ TIME_PAIR DEV_SLEW::tr_review()
     }
   }else if(slope_in > sl_max){ untested();
   }else if(slope_in < sl_min){ untested();
-  }else{ untested();
+  }else{
   }
 
   return _time_by;
@@ -508,7 +508,7 @@ void DEV_SLEW::do_ac()
 }
 /*--------------------------------------------------------------------------*/
 void DEV_SLEW::ac_load()
-{ untested();
+{
   trace1("DEV_SLEW::ac_load", _n_ports);
   DEV_CPOLY_G::_values[2] = _acg.real();
   return  DEV_CPOLY_G::ac_load();

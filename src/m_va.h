@@ -1130,8 +1130,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -1142,6 +1142,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)

@@ -1392,8 +1392,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -1404,6 +1404,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
@@ -3145,7 +3147,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_white_noise_1_p_->set_parameters("_b_white_noise_1_p_", this, _b_white_noise_1_p_->mutable_common(), 0., /*states:*/2, _st_b_white_noise_1_p_.ptr(), 2, nodes); // set
+        _b_white_noise_1_p_->set_parameters("_b_white_noise_1_p_", this, _b_white_noise_1_p_->mutable_common(), 0., /*states:*/2 + 0, _st_b_white_noise_1_p_.ptr(), 2, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_white_noise_1_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -3171,7 +3173,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -5218,7 +5220,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_white_noise_0_p_->set_parameters("_b_white_noise_0_p_", this, _b_white_noise_0_p_->mutable_common(), 0., /*states:*/2, _st_b_white_noise_0_p_.ptr(), 2, nodes); // set
+        _b_white_noise_0_p_->set_parameters("_b_white_noise_0_p_", this, _b_white_noise_0_p_->mutable_common(), 0., /*states:*/2 + 0, _st_b_white_noise_0_p_.ptr(), 2, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_white_noise_0_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -5244,7 +5246,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -6739,8 +6741,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -6751,6 +6753,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
@@ -8191,7 +8195,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n), node_t(n_p), node_t(n_n)}; // nodes
-        _b_ddt_1_p_->set_parameters("_b_ddt_1_p_", this, _b_ddt_1_p_->mutable_common(), 0., /*states:*/3, _st_b_ddt_1_p_.ptr(), 4, nodes); // set
+        _b_ddt_1_p_->set_parameters("_b_ddt_1_p_", this, _b_ddt_1_p_->mutable_common(), 0., /*states:*/3 + 0, _st_b_ddt_1_p_.ptr(), 4, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_ddt_1_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -8217,7 +8221,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -9566,7 +9570,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_ddt_2_p), gnd, node_t(n_p), node_t(n_n)}; // nodes
-        _b_ddt_2_p_->set_parameters("_b_ddt_2_p_", this, _b_ddt_2_p_->mutable_common(), 0., /*states:*/3, _st_b_ddt_2_p_.ptr(), 4, nodes); // set
+        _b_ddt_2_p_->set_parameters("_b_ddt_2_p_", this, _b_ddt_2_p_->mutable_common(), 0., /*states:*/3 + 0, _st_b_ddt_2_p_.ptr(), 4, nodes); // set
       }
     }
   // branch (p, n)
@@ -9587,7 +9591,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n), node_t(n_ddt_2_p), gnd}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/3, _st_b_p_n.ptr(), 4, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/3 + 0, _st_b_p_n.ptr(), 4, nodes); // set
       }
     }
 

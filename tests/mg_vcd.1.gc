@@ -1,0 +1,41 @@
+attach ./modelgen_2.so
+attach ../vams/vsine.so
+
+verilog
+
+`modelgen test_vcd1
+module test(e);
+	electrical e;
+	inout e;
+
+	initial begin
+		$dumpfile("mg1.vcd") ;
+		$dumpvars(1, e) ;
+	end
+
+	always @(timer(10)) $dumpoff;
+	always @(timer(20)) $dumpon;
+endmodule
+`endmodelgen
+
+list
+
+!make test_vcd1.so > /dev/null
+attach ./test_vcd1.so
+
+module tb(p, n);
+	electrical p, n;
+	ground n;
+	test #() t1(p);
+	vsine #() v1(p,n);
+endmodule
+
+tb t(p, n);
+
+.model logic logic
+
+`print tran v(nodes)
+`tran 1 basic
+status notime
+!echo
+!tail +3 mg1.vcd

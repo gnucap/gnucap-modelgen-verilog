@@ -92,7 +92,7 @@ protected: // override virtual
   void expand_last()override;
   void expand_current_port(int i, std::string const& n);
 
-  void set_port_by_index(int i, /*const*/ std::string& s) override { untested();
+  void set_port_by_index(int i, /*const*/ std::string& s) override {
     // _net_nodes
     _nN = ELEMENT::_nodes;
     ELEMENT::set_port_by_index(i, s);
@@ -319,10 +319,10 @@ double DEV_CPOLY_G::tr_amps()const
 }
 /*--------------------------------------------------------------------------*/
 void DEV_CPOLY_G::ac_load()
-{ untested();
+{
   _acg = _values[1];
   ac_load_passive();
-  for (int i=2; i<=_n_ports; ++i) { untested();
+  for (int i=2; i<=_n_ports; ++i) {
     trace4("acload", long_label(), i, _values[i], _old_values[i]);
     ac_load_extended(n_(OUT1), n_(OUT2), n_(2*i-2), n_(2*i-1), _values[i]);
   }

@@ -168,11 +168,11 @@ static void make_tr_probe_num(std::ostream& o, const Module& m)
 	o__ "if(n == \"" << v.first << "\"){\n";
 	o____ "return _v_._" << p->name();
 	int mm = multiplicity(tag_t(p));
-	if(mm > 0) { untested();
+	if(mm > 0) {
 	  o << " * mfactor()";
-	}else if(mm < 0) { untested();
+	}else if(mm < 0) {
 	  o << " / mfactor()";
-	}else{ untested();
+	}else{
 	}
 	o << ";\n";
 	o__ "}\n";

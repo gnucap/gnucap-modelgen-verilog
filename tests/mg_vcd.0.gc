@@ -1,0 +1,54 @@
+attach ./modelgen_2.so
+
+verilog
+
+`modelgen test_vcd0
+module test(p, n);
+	logic p, n;
+	input p, n;
+
+	initial begin
+		$dumpfile("mg0.vcd") ;
+		$dumpvars(1, p, n) ;
+	end
+
+	always @(timer(10)) $dumpoff;
+	always @(timer(20)) $dumpon;
+endmodule
+module clock(ck);
+	logic ck, en;
+	output ck;
+	reg en;
+   parameter integer n = 200;
+	real m;
+
+	initial en = 0;
+
+	always @(timer(1n)) begin
+		en = 1;
+	end
+	assign #n ck = !(ck & en);
+endmodule
+
+list
+
+!make test_vcd0.so > /dev/null
+attach ./test_vcd0.so
+
+module tb(p, n);
+	logic p, n;
+	inv i1 (n, p);
+	test #() t1(p, n);
+	clock #() c1(p);
+endmodule
+
+tb t(p, n);
+
+.model logic logic
+
+`print tran l(nodes)
+`tran 1u basic
+status notime
+!echo
+!tail +3 mg0.vcd
+end

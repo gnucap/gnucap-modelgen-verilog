@@ -14,6 +14,7 @@ This file summarizes new features and important changes between snapshots.
 - fix dt_estimate in switch branch
 - implement "ac" behaviour in slew
 - support "multiplicity" in output variables
+- $dumpfile, $dumpvars (no hierarchy)
 - ..
 
 20260729-dev

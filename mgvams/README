@@ -1,3 +1,7 @@
+== modelgen IEEE1364 coverage
+
+- 18.1.2 $dumpfile, $dumpvars (yet no hierarchy)
+
 == modelgen vams extensions
 
 Semantics and code generation for functions and tasks.

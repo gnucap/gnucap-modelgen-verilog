@@ -372,8 +372,16 @@ public:
   }
   void new_literal(std::ostream& o, Token_CONSTANT const& c);
   void new_rhs(Token_NODE const* v){
-    new_ref("_v_n_" + v->code_name() + "/*logic node*/");
-    // new_ref("va::LNR(d->n_(MOD::n_" + v->code_name() + "))");
+    bool disc = false;
+    if(auto node = dynamic_cast<Node const*>(v->item())){
+      disc = node->is_discrete();
+    }else{ untested();
+    }
+    if(disc) {
+      new_ref("_v_n_" + v->code_name() + "/*LNR*/");
+    }else{
+      new_ref("d->n_(MOD::n_" + v->code_name() + ")");
+    }
   }
   void new_rhs(Token_VAR_REF const* v){
     // TODO: linear?

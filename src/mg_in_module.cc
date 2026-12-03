@@ -702,10 +702,10 @@ void Module::parse(CS& f)
   attr.move_attributes(tag_t(&f), tag_t(this));
 
   std::string desc="0";
-  if(attr.has_attributes(tag_t(this))) { untested();
+  if(attr.has_attributes(tag_t(this))) {
     ATTRIB_LIST_p const& a = attr.attributes(tag_t(this));
     desc = a->operator[](std::string("desc "));
-  }else{ untested();
+  }else{
   }
   if(desc!="0"){
     set_description(desc);

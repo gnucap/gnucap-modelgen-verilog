@@ -438,6 +438,7 @@ public:
 
   void stack_op(Expression* E)const override;
   std::string code_name()const;
+  Base const* item()const { return _item; }
   Base* item() { return _item; }
 };
 /*--------------------------------------------------------------------------*/
