@@ -205,7 +205,7 @@ void make_tr_accept_digital(std::ostream& o, const Module& m)
 
   for(auto const& n : m.circuit()->nodes()){
     if(n->is_reg()){
-      o__ "_v_n_" << n->name() << ".accept();\n";
+      o__ "_v_n_" << n->name() << ".accept(m);\n";
     }else{
     }
   }

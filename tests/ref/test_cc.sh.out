@@ -1868,6 +1868,7 @@ private: // overrides
   //void    tr_restore();        //BASE_SUBCKT
   void    tr_load()override{ trace1("tr_load", long_label());BASE_SUBCKT::tr_load();}
   void tr_begin()override;
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //TIME_PAIR  tr_review()override;         //BASE_SUBCKT
@@ -2998,6 +2999,20 @@ inline void MOD_resistor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_resistor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_resistor::tr_advance()
 {
   COMMON_resistor const* c = prechecked_cast<COMMON_resistor const*>(common());
@@ -3450,6 +3465,7 @@ private: // overrides
   //void    tr_restore();        //BASE_SUBCKT
   void    tr_load()override{ trace1("tr_load", long_label());BASE_SUBCKT::tr_load();}
   void tr_begin()override;
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //TIME_PAIR  tr_review()override;         //BASE_SUBCKT
@@ -5040,6 +5056,20 @@ inline void MOD_resistor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_resistor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_resistor::tr_advance()
 {
   COMMON_resistor const* c = prechecked_cast<COMMON_resistor const*>(common());
@@ -7257,6 +7287,7 @@ private: // overrides
   void tr_begin()override;
   void tr_accept()override;
   void q_accept() { _accept = 1; }
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //void    tr_unload();         //BASE_SUBCKT
@@ -8040,6 +8071,20 @@ inline void MOD_capacitor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_capacitor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_capacitor::tr_advance()
 {
   COMMON_capacitor const* c = prechecked_cast<COMMON_capacitor const*>(common());
@@ -8538,6 +8583,7 @@ private: // overrides
   void tr_begin()override;
   void tr_accept()override;
   void q_accept() { _accept = 1; }
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //void    tr_unload();         //BASE_SUBCKT
@@ -9415,6 +9461,20 @@ inline void MOD_capacitor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_capacitor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_capacitor::tr_advance()
 {
   COMMON_capacitor const* c = prechecked_cast<COMMON_capacitor const*>(common());

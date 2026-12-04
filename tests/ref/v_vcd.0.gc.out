@@ -10,9 +10,9 @@
  602.E-9    3.         1.         2.         3.        
  801.E-9    2.         2.         2.         3.        
  802.E-9    0.         2.         2.         3.        
- 1.E-6      0.         2.         1.         2.        
+ 1.E-6      0.         2.         1.         3.        
 Gnucap   System status
-iterations: op=0, dc=0, tran=34, fourier=0, total=46
+iterations: op=0, dc=0, tran=35, fourier=0, total=47
 transient timesteps: accepted=12, rejected=0, total=12
 nodes: user=0, subckt=0, model=0, total=0
 dctran density=0.0%, ac density=0.0%

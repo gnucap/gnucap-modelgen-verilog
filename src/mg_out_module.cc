@@ -694,6 +694,23 @@ static void make_tr_advance(std::ostream& o, const Module& m)
     "------------------------------------*/\n";
 }
 /*--------------------------------------------------------------------------*/
+static void make_tr_advance_recursive(std::ostream& o, const Module& m)
+{
+  o << "inline void MOD_" << m.identifier() << "::tr_advance_recursive()\n{\n";
+  o__ "if (tr_needs_advance()) {\n";
+  o__ "  tr_advance();\n";
+  o__ "  for (int ii=0; ii<net_nodes(); ++ii) {\n";
+  o__ "    assert(n_(ii));\n";
+  o__ "    if(n_(ii).is_output()){\n";
+  o__ "      n_(ii)->tr_advance_recursive();\n";
+  o__ "    }else{\n";
+  o__ "    }\n";
+  o__ "  }\n";
+  o__ "}else{\n";
+  o__ "}\n";
+  o << "}\n";
+}
+/*--------------------------------------------------------------------------*/
 static void make_tr_regress(std::ostream& o, const Module& m)
 {
   o << "inline void MOD_" << m.identifier() << "::tr_regress()\n{\n";
@@ -1008,6 +1025,7 @@ static void make_module_class(std::ostream& o, Module const& m)
   // if(m.has_dc_advance()){
   make_dc_advance(o, m);
   // }
+  make_tr_advance_recursive(o, m);
   if(m.has_tr_advance()){
     make_tr_advance(o, m);
     make_tr_regress(o, m);

@@ -826,6 +826,7 @@ static void make_module(std::ostream& o, const Module& m)
     o__ "}\n";
   }else{
   }
+  o__ "void tr_advance_recursive()override;\n";
   if(m.has_tr_advance()){
     o__ "void tr_advance()override;\n";
     o__ "void tr_regress()override;\n";

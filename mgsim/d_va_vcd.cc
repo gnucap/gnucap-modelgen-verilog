@@ -61,7 +61,7 @@ private: // override virtuals
   int	   net_nodes()const override {return _net_nodes;}
   CARD*	   clone()const override {return new DEV_VCDDUMP(*this);}
   //void   precalc_first()override;
-  //void   expand_first()override;
+  void   expand_first()override;
   //void   expand()override;
   //void   map_nodes()override;
   void	   tr_iwant_matrix()override {}
@@ -73,6 +73,7 @@ private: // override virtuals
   void	   tr_begin()override;
   //void   tr_restore()override;
   void     dc_advance()override { q_accept();}
+  void	   tr_advance_recursive()override;
   void	   tr_advance()override;
   void	   tr_regress()override;
   bool	   tr_needs_eval()const override {return false;}
@@ -199,6 +200,17 @@ void DEV_VCDDUMP::set_parameters(const std::string& Label, CARD *Owner,
   set_label(Label);
   set_owner(Owner);
   incomplete();
+}
+/*--------------------------------------------------------------------------*/
+void DEV_VCDDUMP::expand_first()
+{
+  COMPONENT::expand_first();
+
+  static NODE const* wire = node_dispatcher["wire"];
+  for (int ii = 1;  ii < net_nodes();  ++ii) {
+    _nodes[ii].set_type(wire);
+    _nodes[ii].set_input();
+  }
 }
 /*--------------------------------------------------------------------------*/
 void DEV_VCDDUMP::precalc_last()
@@ -348,6 +360,15 @@ char logic_value(LOGIC_NODE_BASE const& n)
   return '?';
 }
 /*--------------------------------------------------------------------------*/
+void DEV_VCDDUMP::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+  }else{
+  }
+}
+/*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
 void DEV_VCDDUMP::tr_advance()
 {
   COMPONENT::tr_advance();
@@ -373,7 +394,7 @@ void DEV_VCDDUMP::tr_advance()
       }
     }else{
       // always emit analog.
-      // _change[i] = 'r';
+      _change[i] = 'r';
       q = true;
     }
   }
@@ -419,6 +440,15 @@ std::string real_value(double value)
  */
 void DEV_VCDDUMP::tr_accept()
 {
+  bool ne = false;
+  for (int i = 0; i < int(_change.size());  ++i) {
+    if(_change[i]){
+      ne = true;
+      break;
+    }else{
+    }
+  }
+
   if(!_sim->_time0){
     if(int(_change.size()) < matrix_nodes()){
       _change.resize(matrix_nodes());
@@ -442,6 +472,7 @@ void DEV_VCDDUMP::tr_accept()
     if(!_sim->_time0){
     }else{
     }
+  }else if(!ne){
   }else if(_prev < _sim->_time0){
     int ticks = int(std::round(_sim->_time0 / _sim->_dtmin));
     _out << "#" << ticks << "\n";

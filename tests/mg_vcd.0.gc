@@ -1,6 +1,7 @@
 attach ./modelgen_2.so
 
 verilog
+options traceadv
 
 `modelgen test_vcd0
 module test(p, n);
