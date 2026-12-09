@@ -36,11 +36,11 @@ static void make_common_primitive(std::ostream& o, const Primitive& p)
   o__ "explicit " << class_name << "(int c=0) : " << base_class_name << "(c) {}\n";
   o__ "         ~" << class_name << "() {}\n";
   o << "private:\n";
-  o__ "bool    operator==(const COMMON_COMPONENT& x)const override {\n";
-  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
-  o____ "bool rv = p && " << base_class_name << "::operator==(x);\n";
-  o____ "return rv;\n";
-  o__ "}\n";
+//  o__ "int compare(const COMMON& x)const override {\n";
+//  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
+//  o____ "bool rv = p && !" << base_class_name << "::compare(x);\n";
+//  o____ "return !rv;\n";
+//  o__ "}\n";
   o__ "virtual LOGICVAL logic_eval(node_l const*, int)const override;\n";
   o__ "std::string name()const override {itested();return \"" << p.identifier() << "\";}\n";
   o__ "std::string port_name(int i)const override {\n";

@@ -73,7 +73,7 @@ class LIMIT : public MGVAMS_TASK {
     o______ "(void)d;\n";
    // o______ "double old = in;\n";
    // o______ "auto dd=prechecked_cast<MOD const*>(d);\n";
-    o______ "auto cc=prechecked_cast<COMMON const*>(d->common());\n";
+    o______ "auto cc=prechecked_cast<COM const*>(d->common());\n";
     o______ "assert(cc);\n";
     o______ "if(_sim->is_initial_step()) {\n";
     o________ "in.set_value(0.);\n";

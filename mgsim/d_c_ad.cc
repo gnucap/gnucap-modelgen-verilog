@@ -478,10 +478,10 @@ private:
   COMMON_COMPONENT* clone()const override {return new LOGIC_NONE(*this);}
 public:
   explicit LOGIC_NONE(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l*, int)const override {untested();
+  LOGICVAL logic_eval(const node_l*, int)const override {
     return lvUNKNOWN;
   }
-  std::string name()const override	  {untested();return "error";}
+  std::string name()const override	  {return "error";}
 };
 /*--------------------------------------------------------------------------*/
 LOGIC_NONE c_buf(CC_STATIC);

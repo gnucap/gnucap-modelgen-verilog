@@ -72,19 +72,20 @@ public:
     _logic(p._logic) {}
   COMMON_INSTANCE* clone()const override { return new COMMON_INSTANCE(*this); }
   std::string name()const override { untested();unreachable(); return "??";}
-  bool operator==(COMMON_COMPONENT const& p)const override {
+  int compare(COMMON const& p)const override {
     if(this == &p){ untested();
-      return true;
+      return 0;
     }else{
     }
 
     auto x = prechecked_cast<COMMON_INSTANCE const*>(&p);
-    return x
+    bool rv = x
         && _proto == x->_proto
         && _logic == x->_logic
         && _params == x->_params
         && _port_names == x->_port_names
         && _modelname == x->_modelname;
+    return !rv;
   }
   int num_ports()const {return int(_port_names.size()); }
   std::string const& port_name(int i)const {return _port_names[i]; }

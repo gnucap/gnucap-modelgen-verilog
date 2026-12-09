@@ -49,13 +49,7 @@ public:
 
   std::string name()const override { untested(); return "slew"; }
 //  void set_name(std::string const& n) { untested(); _name = n; }
-  bool operator==(COMMON_COMPONENT const&x)const override {
-    return !COMMON_SLEW::compare(x);
-  }
-  bool operator<(const COMMON_COMPONENT&x)const override {
-    return COMMON_SLEW::compare(x)<0;
-  }
-  int compare(const COMMON_COMPONENT&x)const override {
+  int compare(const COMMON&x)const override {
     int c = EVAL_BM_BASE::compare(x);
     if(c){
       return c;

@@ -124,7 +124,7 @@ static void make_common_operator_threeway(std::ostream& o, const Module& d)
 {
   make_tag(o);
   o <<
-    "int COMMON_" << d.identifier() << "::operator<=>(const COMMON_COMPONENT& x) const\n{\n";
+    "int COMMON_" << d.identifier() << "::compare(const COMMON& x) const\n{\n";
   o__ "if(this == &x){\n";
   o____ "return 0;\n";
   o__ "}else{\n";
@@ -205,15 +205,17 @@ static void make_common_operator_threeway(std::ostream& o, const Module& d)
 static void make_common_operator_compare(std::ostream& o, const Module& d)
 {
   make_tag(o);
-  o <<
-    "int COMMON_" << d.identifier() << "::compare(const COMMON_COMPONENT& x)const\n{\n"
-    "  const COMMON_" << d.identifier() << "* p = dynamic_cast<const COMMON_" << d.identifier() << "*>(&x);\n"
-    "  assert (p);\n";
+  o << "int COMMON_" << d.identifier() << "::compare(const COMMON& x)const\n{\n";
 
   o__ "if(this == &x){\n";
   o____ "return 0;\n";
+  o__ "}else if(int c = COMMON_COMPONENT::compare(x)){\n";
+  o____ "return c;\n";
   o__ "}else{\n";
   o__ "}\n";
+
+  o__ "const COMMON_" << d.identifier() << "* p = prechecked_cast<const COMMON_" << d.identifier() << "*>(&x);\n"
+    "  assert (p);\n";
 
   for(FUNCTION_ const* f : d.funcs()){
     make_tag(o);
@@ -224,23 +226,11 @@ static void make_common_operator_compare(std::ostream& o, const Module& d)
   }
 
   o__ "if(_v_ == p->_v_){\n";
-  o____ "return 0;\n";
   o__ "}else{\n";
   o____ "return 1;\n";
   o__ "}\n";
 
-  o << "}\n"
-    "/*--------------------------------------------------------------------------*/\n";
-}
-/*--------------------------------------------------------------------------*/
-static void make_common_operator_equal(std::ostream& o, const Module& d)
-{
-  make_tag(o);
-  o <<
-    "bool COMMON_" << d.identifier() << "::operator==(const COMMON_COMPONENT& x)const\n"
-    "{\n"
-    "  const COMMON_" << d.identifier() << "* p = dynamic_cast<const COMMON_" << d.identifier() << "*>(&x);\n"
-    "  return (p\n";
+  o__ "bool eq = (p\n";
   if(d.circuit()->element_list().size()){
     o << "      && _netlist_params == p->_netlist_params\n";
   }
@@ -262,9 +252,9 @@ static void make_common_operator_equal(std::ostream& o, const Module& d)
   for (auto q = H.begin(); q != H.end(); ++q) {
     o____ "&& " << (*q)->code_name() << " == p-> " << (*q)->code_name() << "\n";
   }
-  o____ "&& !compare(*p)\n"; // kludge.
-  o____ "&& COMMON_COMPONENT::operator==(x));\n"
-    "}\n"
+  o____ ");\n";
+  o__ "return !eq;\n";
+  o << "}\n"
     "/*--------------------------------------------------------------------------*/\n";
 }
 /*--------------------------------------------------------------------------*/
@@ -1042,7 +1032,6 @@ void make_cc_common(std::ostream& o , const Module& m)
   make_common_operator_threeway(o, m);
   o << "#else\n";
   make_common_operator_compare(o, m);
-  make_common_operator_equal(o, m);
   o << "#endif\n";
   make_common_set_param_by_index(o, m);
   make_common_set_param_by_name(o, m);

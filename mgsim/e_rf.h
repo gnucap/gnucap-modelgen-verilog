@@ -36,6 +36,24 @@ COMPLEX evalp(COMPLEX x, C const c, size_t d)
 /*--------------------------------------------------------------------------*/
 namespace { // local
 /*--------------------------------------------------------------------------*/
+int compare_(std::vector<PARAMETER<double>> const& a,
+            std::vector<PARAMETER<double>> const& b)
+{
+  if(a.size() < b.size()) {
+    return -1;
+  }else if(a.size() > b.size()) {
+    return 1;
+  }else{
+    for(size_t i=0; i<a.size(); ++i){
+      if(int c = a[i].compare(b[i])){
+	return c;
+      }else{
+      }
+    }
+    return 0;
+  }
+}
+/*--------------------------------------------------------------------------*/
 class poly {
   typedef std::vector<COMPLEX> c_t;
   typedef c_t::const_iterator const_iterator;
@@ -163,7 +181,7 @@ public:
   explicit COMMON_RF_BASE(const COMMON_RF_BASE& p);
   explicit COMMON_RF_BASE(int c=0);
            ~COMMON_RF_BASE() {}
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  int      compare(const COMMON&)const override;
   void     set_param_by_index(int, std::string&, int)override;
   int      set_param_by_name(std::string, std::string)override;
   bool     param_is_printable(int)const override;
@@ -240,17 +258,31 @@ COMMON_RF_BASE::COMMON_RF_BASE(const COMMON_RF_BASE& p)
   trace1("COMMON_RF_BASE", _type);
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_RF_BASE::operator==(const COMMON_COMPONENT& x)const
+int COMMON_RF_BASE::compare(const COMMON& x) const
 {
-  const COMMON_RF_BASE* p = dynamic_cast<const COMMON_RF_BASE*>(&x);
-  return (p
-    && _arg0 == p->_arg0
-    && _arg1 == p->_arg1
-    && _arg2 == p->_arg2
-    && _p_num == p->_p_num
-    && _p_den == p->_p_den
-    && _type == p->_type
-    && COMMON_COMPONENT::operator==(x));
+  int c;
+  if((c = COMMON_COMPONENT::compare(x))) {
+    return c;
+  }else{
+  }
+
+  const COMMON_RF_BASE* p = prechecked_cast<COMMON_RF_BASE const*>(&x);
+  assert(p);
+  if((c = _arg0 - p->_arg0)) {untested();
+    return c;
+  }else if((c = _arg1 - p->_arg1)) {
+    return c;
+  }else if((c = _arg2 - p->_arg2)) {untested();
+    return c;
+  }else if((c = compare_(_p_num, p->_p_num))) {
+    return c;
+  }else if((c = compare_(_p_den, p->_p_den))) {
+    return c;
+  }else if((c = _type - p->_type)) {
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_RF_BASE::set_param_by_index(int I, std::string& Value, int Offset)

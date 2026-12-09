@@ -56,10 +56,6 @@ public:
 public:
   virtual DISCIPLINE const* discipline()const{return nullptr;};
   COMMON_COMPONENT* clone()const override { untested();unreachable(); return nullptr;}
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    return dynamic_cast<COMMON_VASRC const*>(&p)
-      && EVAL_BM_BASE::operator==(p);
-  }
   double flow_abstol() const{ untested();
     if(!discipline()){ untested();
       return OPT::abstol;
@@ -85,7 +81,6 @@ public:
   explicit COMMON_FILT(int i=CC_STATIC) : COMMON_COMPONENT(i) { }
   ~COMMON_FILT() { }
 public:
-  bool operator==(COMMON_COMPONENT const&)const override {untested(); return false;}
   //virtual DISCIPLINE const* discipline()const{untested(); return nullptr;};
   virtual int args(int) const{ untested(); return 0; }
 };

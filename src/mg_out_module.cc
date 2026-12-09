@@ -1285,7 +1285,7 @@ static void make_module_precalc_first(std::ostream& o, Module const& m)
   }
 
   o__ "if(subckt()){\n";
-  o____ "attach_common(nullptr);\n";
+  o____ "attach_common((COMMON*)nullptr);\n";
   o____ "attach_common(cc);\n";
   if(m.has_submodule()) {
     o____ "c = static_cast<COMMON_" << mid << "*>(mutable_common());\n";

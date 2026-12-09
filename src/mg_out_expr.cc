@@ -779,7 +779,7 @@ std::string OUT_EXPRESSION::make_cc_expression_(std::ostream& o, Expression cons
     }else if(auto F = dynamic_cast<const Token_CALL*>(*i)) {
       make_cc_call(o, F);
     }else if (auto ff=dynamic_cast<const Token_FUNCTION*>(*i)) {
-      vars().new_ref("&COMMON::" + ff->code_name());
+      vars().new_ref("&COM::" + ff->code_name());
 #if 0
     }else if (auto pl=dynamic_cast<const Token_PARLIST_*>(*i)) { untested();
       if(auto se = dynamic_cast<Expression const*>(pl->args())){ untested();

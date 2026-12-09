@@ -48,9 +48,9 @@ void parse(CS& cmd, PARAM_LIST* pl, CARD* owner)
   }else{
   }
   assert(Scope);
-  if(Scope->is_verilog_math()){ untested();
+  if(Scope->is_verilog_math()){
     type += 10;
-    if(Scope == &CARD_LIST::card_list) { untested();
+    if(Scope == &CARD_LIST::card_list) {
       error(bLOG, "Top level parameter. Not within spec, use with care\n");
     }else{ untested();
     }
@@ -77,7 +77,7 @@ void parse(CS& cmd, PARAM_LIST* pl, CARD* owner)
   case 13:untested();
 	  par = PARAMETER<vString>();
 	  break;
-  case 10:untested();
+  case 10:
 	  par = PARAMETER<vReal>();
 	  // fallback. see lang_verilog.
 	  break;

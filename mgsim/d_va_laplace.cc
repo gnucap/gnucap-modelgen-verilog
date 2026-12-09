@@ -89,7 +89,7 @@ public:
 
   virtual int pivot()const;
 
-  bool operator==(const COMMON_COMPONENT& x)const override;
+  int compare(const COMMON& x)const override;
   void set_param_by_index(int I, std::string& Value, int Offset)override;
   void precalc_last(const PARAM_LIST* par_scope)override;
 }; //COMMON_LAPLACE
@@ -383,12 +383,13 @@ private: // impl
   friend class COMMON_LAPLACE;
 }; // LAPLACE
 /*--------------------------------------------------------------------------*/
-bool COMMON_LAPLACE::operator==(const COMMON_COMPONENT& x)const
+int COMMON_LAPLACE::compare(const COMMON& x)const
 {
   const COMMON_LAPLACE* p = dynamic_cast<const COMMON_LAPLACE*>(&x);
-  return (p
+  bool eq = (p
     && _tolerance == p->_tolerance
-    && COMMON_RF_BASE::operator==(x));
+    && !COMMON_RF_BASE::compare(x));
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 void COMMON_LAPLACE::precalc_last(const PARAM_LIST* par_scope)
@@ -603,7 +604,7 @@ void LAPLACE::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{

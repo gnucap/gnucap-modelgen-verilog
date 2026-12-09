@@ -68,10 +68,6 @@ public:
 public:
   virtual DISCIPLINE const* discipline()const{return nullptr;};
   COMMON_COMPONENT* clone()const override { untested();unreachable(); return nullptr;}
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    return dynamic_cast<COMMON_VASRC const*>(&p)
-      && EVAL_BM_BASE::operator==(p);
-  }
   double flow_abstol() const{ untested();
     if(!discipline()){ untested();
       return OPT::abstol;
@@ -97,7 +93,6 @@ public:
   explicit COMMON_FILT(int i=CC_STATIC) : COMMON_COMPONENT(i) { }
   ~COMMON_FILT() { }
 public:
-  bool operator==(COMMON_COMPONENT const&)const override {untested(); return false;}
   //virtual DISCIPLINE const* discipline()const{untested(); return nullptr;};
   virtual int args(int) const{ untested(); return 0; }
 };
@@ -1692,7 +1687,7 @@ public:
 namespace n0{
 class MOD_resistor;
 class COMMON_resistor :public COMMON_COMPONENT{
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
   typedef MOD_resistor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -1705,18 +1700,11 @@ private:
 public:
   explicit COMMON_resistor(int c=0);
            ~COMMON_resistor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_resistor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -1782,7 +1770,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_resistor : public BASE_SUBCKT {
   typedef MOD_resistor MOD;
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -1982,7 +1970,7 @@ COMMON_resistor::~COMMON_resistor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_resistor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_resistor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -2044,36 +2032,32 @@ if(double tt = _temp_k - p->_temp_k){
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_resistor::compare(const COMMON_COMPONENT& x)const
+int COMMON_resistor::compare(const COMMON& x)const
 {
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_resistor* p = prechecked_cast<const COMMON_resistor*>(&x);
+  assert (p);
 if(double tt = _temp_k - p->_temp_k){
   return tt>0?1:-1;
 }
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_resistor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  return (p
+  bool eq = (p
     && _p_r == p->_p_r
     && _p___r == p->_p___r
     && _p___tc1 == p->_p___tc1
     && _p___tc2 == p->_p___tc2
     && _p___noisy == p->_p___noisy
     && _p___tnom == p->_p___tnom
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -3090,7 +3074,7 @@ void MOD_resistor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -3289,7 +3273,7 @@ void MOD_resistor::map_nodes()
 namespace n1{
 class MOD_resistor;
 class COMMON_resistor :public COMMON_COMPONENT{
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
   typedef MOD_resistor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -3302,18 +3286,11 @@ private:
 public:
   explicit COMMON_resistor(int c=0);
            ~COMMON_resistor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_resistor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -3378,7 +3355,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_resistor : public BASE_SUBCKT {
   typedef MOD_resistor MOD;
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -3582,7 +3559,7 @@ COMMON_resistor::~COMMON_resistor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_resistor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_resistor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -3632,35 +3609,31 @@ if(double tt = _temp_k - p->_temp_k){
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_resistor::compare(const COMMON_COMPONENT& x)const
+int COMMON_resistor::compare(const COMMON& x)const
 {
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_resistor* p = prechecked_cast<const COMMON_resistor*>(&x);
+  assert (p);
 if(double tt = _temp_k - p->_temp_k){
   return tt>0?1:-1;
 }
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_resistor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  return (p
+  bool eq = (p
     && _p_r == p->_p_r
     && _p_tc1 == p->_p_tc1
     && _p_tc2 == p->_p_tc2
     && _p_noisy == p->_p_noisy
     && _p_tnom == p->_p_tnom
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -5178,7 +5151,7 @@ void MOD_resistor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -5447,10 +5420,6 @@ public:
 public:
   virtual DISCIPLINE const* discipline()const{return nullptr;};
   COMMON_COMPONENT* clone()const override { untested();unreachable(); return nullptr;}
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    return dynamic_cast<COMMON_VASRC const*>(&p)
-      && EVAL_BM_BASE::operator==(p);
-  }
   double flow_abstol() const{ untested();
     if(!discipline()){ untested();
       return OPT::abstol;
@@ -5476,7 +5445,6 @@ public:
   explicit COMMON_FILT(int i=CC_STATIC) : COMMON_COMPONENT(i) { }
   ~COMMON_FILT() { }
 public:
-  bool operator==(COMMON_COMPONENT const&)const override {untested(); return false;}
   //virtual DISCIPLINE const* discipline()const{untested(); return nullptr;};
   virtual int args(int) const{ untested(); return 0; }
 };
@@ -7071,7 +7039,7 @@ public:
 namespace n0{
 class MOD_capacitor;
 class COMMON_capacitor :public COMMON_COMPONENT{
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
   typedef MOD_capacitor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -7084,18 +7052,11 @@ private:
 public:
   explicit COMMON_capacitor(int c=0);
            ~COMMON_capacitor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_capacitor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -7163,7 +7124,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_capacitor : public BASE_SUBCKT {
   typedef MOD_capacitor MOD;
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -7388,7 +7349,7 @@ COMMON_capacitor::~COMMON_capacitor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_capacitor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -7435,30 +7396,26 @@ int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_capacitor::compare(const COMMON_COMPONENT& x)const
+int COMMON_capacitor::compare(const COMMON& x)const
 {
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_capacitor* p = prechecked_cast<const COMMON_capacitor*>(&x);
+  assert (p);
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_capacitor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  return (p
+  bool eq = (p
     && _p_c == p->_p_c
     && _p___c == p->_p___c
     && _p___ic == p->_p___ic
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -8168,7 +8125,7 @@ void MOD_capacitor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -8359,7 +8316,7 @@ void MOD_capacitor::map_nodes()
 namespace n1{
 class MOD_capacitor;
 class COMMON_capacitor :public COMMON_COMPONENT{
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
   typedef MOD_capacitor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -8372,18 +8329,11 @@ private:
 public:
   explicit COMMON_capacitor(int c=0);
            ~COMMON_capacitor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_capacitor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -8452,7 +8402,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_capacitor : public BASE_SUBCKT {
   typedef MOD_capacitor MOD;
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -8687,7 +8637,7 @@ COMMON_capacitor::~COMMON_capacitor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_capacitor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -8736,31 +8686,27 @@ int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_capacitor::compare(const COMMON_COMPONENT& x)const
+int COMMON_capacitor::compare(const COMMON& x)const
 {
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_capacitor* p = prechecked_cast<const COMMON_capacitor*>(&x);
+  assert (p);
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_capacitor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  return (p
+  bool eq = (p
     && _p_c == p->_p_c
     && _p_ic == p->_p_ic
     && _p___c == p->_p___c
     && _p___ic == p->_p___ic
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -9558,7 +9504,7 @@ void MOD_capacitor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
