@@ -29,8 +29,6 @@ name   ...
 have 2 nodes. model: 1 sckt: 0
 
 vsin
-
-
 dut 2 2 3
 0 2
 1 0

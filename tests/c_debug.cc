@@ -76,8 +76,9 @@ void CMD_NL::print( OMSTREAM o, const CARD_LIST* scope)
 	print(o, c->subckt());
 	_indent -= 2;
       }
-    }else{
+    }else if(d->long_label().size()){
       o << "\n";
+    }else{
     }
   }
 }

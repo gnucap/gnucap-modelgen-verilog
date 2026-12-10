@@ -17,8 +17,6 @@ dctran density=100.0%, ac density=100.0%
 name   ...
 have 1 nodes. model: 0 sckt: 0
 
-
-
 gnd
 N0 2 4 1
 0 1

@@ -25,6 +25,7 @@ module main (.\1 (\1 ),.b(\2 ));
   isource #(1) i1 (\0 , \1 );
 endmodule // main
 
+print op v(m.r1) v(1);
 op;
 main #() m (.\1 (\1 ),.b(\0 ));
 #           v(m.r1)    v(1)      
@@ -41,8 +42,10 @@ module main (.\1 (\1 ),.b(\2 ));
   isource #(1) i1 (\0 , \1 );
 endmodule // main
 
+print op v(m.r1) v(1);
 op;
 main #() m (.\1 (\1 ),.b(\0 ));
+print op v(m.r1) v(1);
 op;
 module main (.\1 (\1 ),.b(\2 ));
   ground \0 ;
@@ -56,7 +59,9 @@ module main (.\1 (\1 ),.b(\2 ));
   isource #(1) i1 (\0 , \1 );
 endmodule // main
 
+print op v(m.r1) v(1);
 op;
+print op v(m.r1) v(1);
 op;
 main #() m (.b(\1 ));
 #           v(m.r1)    v(1)      
@@ -73,9 +78,12 @@ module main (.\1 (\1 ),.b(\2 ));
   isource #(1) i1 (\0 , \1 );
 endmodule // main
 
+print op v(m.r1) v(1);
 op;
+print op v(m.r1) v(1);
 op;
 main #() m (.b(\1 ));
+print op v(m.r1) v(1);
 op;
 #           v(m.r1)    v(1)      
  27.        1.         1.        

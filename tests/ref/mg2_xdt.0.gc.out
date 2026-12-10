@@ -41,8 +41,6 @@ name   ...
 have 3 nodes. model: 2 sckt: 0
 
 vsin
-
-
 dut 2 2 4
 0 3
 1 0

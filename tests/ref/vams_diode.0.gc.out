@@ -58,6 +58,7 @@ m ( n 0 )  main
 V1 ( n 0 )  DC v  AC  1.
 V2 ( n2 0 )  DC v  AC  1.
 D1 ( n2 0 )  dd NA( 1.)
+.print dc v(nodes) i(V1) i(V2) z(m.D1) iter(0) 
 .dc v -1 0.65 .05 
 >>>>>.status notime 
 Gnucap   System status
