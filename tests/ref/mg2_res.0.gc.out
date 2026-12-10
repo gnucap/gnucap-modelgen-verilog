@@ -14,8 +14,8 @@ vsource #(.dc(v)) v5(5, \0 );
                      ^ ? invalid identifier
 vsource #(.dc(1)) v6(6, \0 );
                      ^ ? invalid identifier
-parameter r=1
-parameter v=0
+parameter r=1;
+parameter v=0;
 test_res0 #(.r(r)) dut (\1 , \2 );
 vsource #(.dc(v)) v1 (\1 , \0 );
 vsource #(.dc(1)) v2 (\2 , \0 );

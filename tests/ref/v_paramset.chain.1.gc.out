@@ -38,7 +38,7 @@ paramset D vsource;
  .dc=PD;
 endparamset
 
-param v=0
+param v=0;
 >>>>>print dc v(nodes) v(m0.*) y(m0.v*.*)
 m0: 1 candidate found for main
 m0 is "main from top level"

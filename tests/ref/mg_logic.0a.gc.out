@@ -2,7 +2,7 @@ vpulse #(.val0(0),.val1(5),.td(2e-12)) en1 (en_, \0 );
 edgtest #() dut (a, clk);
 clock #() c1 (clk, en);
 c_a_d #(.model("logic")) ad1 (en, en_);
-ground gnd
+ground gnd;
 paramset logic logic;
  .delay=1p; .vmax=NA( 5.); .vmin=NA( 0.); .unknown=NA( 2.5); .rise=10p; .fall=10p; .rs=NA( 100.); .rw=NA( 1.G); .thh=NA( 0.75); .thl=NA( 0.25); .mr=NA( 5.); .mf=NA( 5.); .over=NA( 0.1); .tnom=NA( 27.);
 endparamset

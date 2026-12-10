@@ -3,7 +3,7 @@ test_sw1 #() dut(\1 ,\0 ,2,\0 );
 vsource #(.dc(1)) v1(3,\0 );
                      ^ ? invalid identifier
 test_sw1 #() dut (\1 , \0 , \2 , \0 );
-parameter v=0
+parameter v=0;
 vsource #(.dc(v)) v1 (\2 , \0 );
 vsource #(.dc(1)) v1 (\3 , \0 );
 resistor #(.r(1)) v1 (\3 , \1 );

@@ -4,7 +4,7 @@ resistor #(.r(1k)) r1(\3 ,2);
                           ^ ? invalid identifier
 vsource #(.dc(v)) v1(3,\0 );
                      ^ ? invalid identifier
-parameter v=1
+parameter v=1;
 test_ind0 #() dut (\1 , \2 );
 resistor #(.r(10k)) r1 (\1 , \2 );
 resistor #(.r(1k)) r1 (\3 , \2 );

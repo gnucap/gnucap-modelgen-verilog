@@ -1,5 +1,5 @@
-parameter r=1
-parameter v=0
+parameter r=1;
+parameter v=0;
 test_opt_2 #() dut (\0 , \0 );
 print dc v(dut.*)
            ^ ? no match

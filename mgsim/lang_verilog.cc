@@ -1645,14 +1645,23 @@ void LANG_VERILOG::print_command(OMSTREAM& o, const DEV_DOT* x)
 {
   assert(x);
   print_attributes(o, x->id_tag());
+  std::string const& s = x->s();
   std::string tt = ((CARD const*)x)->dev_type();
-  if(x->s().size()) {
-    o << x->s() << '\n';
+  if(s[0] == '.'){ untested();
+    o << "// spice? \"" << s << "\"\n";
+  }else if(s.size()) {
+    o << s;
+    if(s[0] == '`'){
+    }else if(s[s.size()-1] != ';'){
+      o << ';';
+    }else{
+    }
+    o << '\n';
   }else if(tt == "discipline") {
     print_discipline(o, x->n_(0).n_());
     o << ";\n";
-  }else if(int pc = x->param_count()) {
-    for(int i = 0; i < pc; ++i){
+  }else if(int pc = x->param_count()) { untested();
+    for(int i = 0; i < pc; ++i){ untested();
       o << ' ' << x->param_value(i);
     }
     o << ";\n";
@@ -1660,9 +1669,9 @@ void LANG_VERILOG::print_command(OMSTREAM& o, const DEV_DOT* x)
     o << tt << " ";
     dump_identifier(o, x->short_label());
     o << ";\n";
-  }else{
-    // DOT fallback.
-    o << x->s();
+  }else{ untested();
+    // DOT fallback
+    o << x->s() << '\n';
   }
 }
 /*--------------------------------------------------------------------------*/

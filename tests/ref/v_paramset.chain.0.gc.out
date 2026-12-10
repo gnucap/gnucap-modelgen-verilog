@@ -30,7 +30,7 @@ paramset res res2;
  .R=((r + s) + x);
 endparamset
 
-parameter x=0
+parameter x=0;
 >>>>>print dc v(nodes) i(m.v) y(m.*) y(m.R1.*)
 m: 1 candidate found for main
 m is "main from top level"

@@ -1,7 +1,7 @@
 test #() dut (en, clk);
 resistor #(.r(1k)) dut (\1 , \2 );
 capacitor #(.c(5f)) dut (\2 , gnd);
-ground gnd
+ground gnd;
 vpulse #(.val0(0),.val1(5),.width(100p),.period(200p)) v1 (aclk, gnd);
 vpulse #(.val0(0),.val1(5),.td(.49n)) v1 (aen, gnd);
 nand #(.delay(20),.model("logic")) n1 (clk, aclk);

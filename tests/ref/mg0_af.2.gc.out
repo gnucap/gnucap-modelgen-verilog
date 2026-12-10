@@ -1,6 +1,6 @@
 isource #(.dc(1)) ii(\0 , 1);
                           ^ ? invalid identifier
-parameter rr=0
+parameter rr=0;
 isource #(.dc(1)) ii (\0 , \1 );
 test_af_2 #(.rr(rr)) dut (\1 , \0 );
 #           v(1)       iter(0)   

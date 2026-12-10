@@ -6,7 +6,7 @@ test_iprb0 #() dut(\0 , 1, 2, \0 );
 // expressions anywhere in the module.
 // (not sure what their values are supposed to be.)
 test_iprb0 #() dut (\0 , \1 , \2 , \0 );
-parameter v=0
+parameter v=0;
 vsource #(.dc(v)) v1 (\2 , \0 );
 resistor #(.r(1)) r1 (\1 , \0 );
 #           v(1)       v(2)       i(dut)     iter(0)    i(dut._b_p_n) i(r1)     
