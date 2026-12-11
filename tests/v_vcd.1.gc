@@ -3,7 +3,7 @@ attach vams/vsine.so
 
 verilog
 
-`modelgen test_vcd00
+`modelgen test_vcd01
 module clock(ck);
 	logic ck, en;
 	output ck;
@@ -21,8 +21,8 @@ endmodule
 
 list
 
-!make test_vcd00.so > /dev/null
-attach ./test_vcd00.so
+!make test_vcd01.so > /dev/null
+attach ./test_vcd01.so
 
 module tb(p, n, e);
 	logic p, n;

@@ -1,10 +1,10 @@
 
-attach ./modelgen_0.so
+attach ./modelgen_2.so
 
 verilog
 
-`modelgen
-module test_slw1(p,c);
+`modelgen test_slew1ac
+module test(p,c);
 	inout p, c;
 	electrical p, c;
 	parameter real gm = 1.0;
@@ -14,11 +14,12 @@ module test_slw1(p,c);
 		V(p) <+ slew(vin, 5, -5);
 	end
 endmodule
+`endmodelgen
 
-!make test_slw1.so > /dev/null
-attach ./test_slw1.so
+!make test_slew1ac.so > /dev/null
+attach ./test_slew1ac.so
 
-test_slw1 #() dut(\2 ,\1 );
+test #() dut(\2 ,\1 );
 
 spice
 
