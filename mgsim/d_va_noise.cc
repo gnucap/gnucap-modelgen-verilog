@@ -433,7 +433,7 @@ double COMMON_NOISE::do_noise(ELEMENT const* e, std::string const& what)const
 /*--------------------------------------------------------------------------*/
 void set_sens_port(const node_t& n1, const node_t& n2)
 {
-  size_t noise_size = CKT_BASE::_sim->_total_nodes+1;
+  size_t noise_size = CKT_BASE::_sim->matrix_nodes();
   assert(CKT_BASE::_sim->_noise);
   std::fill_n(CKT_BASE::_sim->_noise, noise_size, 0.);
 
