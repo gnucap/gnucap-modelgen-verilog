@@ -3,7 +3,7 @@ load ../vams/vsine.so
 
 verilog
 
-`modelgen test_slw3
+`modelgen test_slw4a
 module test(p,c);
 	inout p, c;
 	electrical p, c;
@@ -15,8 +15,8 @@ module test(p,c);
 endmodule
 `endmodelgen
 
-!make test_slw3.so > /dev/null
-attach ./test_slw3.so
+!make test_slw4a.so > /dev/null
+attach ./test_slw4a.so
 
 test #() dut(s , in);
 vsine #(.freq(1.), .mag(0.2)) v1(in , \0 );
