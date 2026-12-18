@@ -25,7 +25,8 @@
 #include "globals.h"
 /*--------------------------------------------------------------------------*/
 namespace{
-class TIME_UNIT : public CMD {
+int repeat;
+class TIMESCALE : public CMD {
 public:
   void do_it(CS& cmd, CARD_LIST* scope)override {
     PARAMETER<double> unit, res;
@@ -37,6 +38,11 @@ public:
     }
     OPT::time_unit = unit;
     OPT::dtmin = res;
+    if(repeat==1){itested();
+      error(bWARNING, "repeat `timescale does not work as expected\n");
+    }else{
+    }
+    ++repeat;
   }
 }tu;
 DISPATCHER<CMD>::INSTALL dtu(&command_dispatcher, "`timescale", &tu);
