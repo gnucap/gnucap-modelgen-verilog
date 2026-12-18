@@ -29,7 +29,7 @@
 #include "e_logicnode__.h"
 #include "e_subckt.h"
 #include "e_logicmod.h"
-#include "e_logic.h"
+#include "e_logic__.h"
 #include "u_xprobe.h"
 #include "e_elemnt.h"
 /*--------------------------------------------------------------------------*/
@@ -472,6 +472,7 @@ void DEV_A_D::tr_accept()
 /*--------------------------------------------------------------------------*/
 int DEV_A_D::_count = -1;
 /*--------------------------------------------------------------------------*/
+#define COMMON_LOGIC COMMON_LOGIC_
 class LOGIC_NONE : public COMMON_LOGIC {
 private:
   explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){++_count;}

@@ -242,6 +242,8 @@ void LANG_VERILOG::move_attributes(tag_t from, tag_t to)
 void LANG_VERILOG::parse_args_instance(CS& cmd, CARD* x)
 {
   assert(x);
+//     std::string hack;
+//     x->set_param_by_index(-10, hack, 0);
 
   if (cmd >> "#(") {
     std::string attribs = parse_attributes(cmd);
@@ -1214,6 +1216,8 @@ COMPONENT* LANG_VERILOG::parse_instance(CS& cmd, COMPONENT* x)
     move_attributes(tag_t(&cmd), x->id_tag());
     parse_type(cmd, x);
     parse_args_instance(cmd, x);
+    // std::string hack;
+    // x->set_param_by_index(-10, hack, 0);
   }
   parse_label(cmd, x);
   parse_ports(cmd, x, false/*allow dups*/);

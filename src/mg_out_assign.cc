@@ -116,7 +116,9 @@ void make_init_assign(std::ostream& o, const Module& m)
       {
 	indent x;
 	t0 = make_cc_expression(o, e->delay(), false, "adjust");
-	o__ "m->" << e->state() << "[0] = " << t0 << ";\n";
+	// BUG: need to latch time_unit
+	// when the device is declared (or so)
+	o__ "m->" << e->state() << "[0] = OPT::time_unit * " << t0 << ";\n";
       }
       o__ "}\n";
     }else{

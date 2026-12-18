@@ -5,6 +5,7 @@ options trtol=1
 // options trace
 
 verilog
+`timescale 1p/1p
 
 `modelgen test_logic_0b
 module clock(out, en);

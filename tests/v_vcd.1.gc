@@ -3,6 +3,8 @@ attach vams/vsine.so
 
 verilog
 
+`timescale 1p/1n
+
 `modelgen test_vcd01
 module clock(ck);
 	logic ck, en;
@@ -19,6 +21,9 @@ module clock(ck);
 	assign #n ck = !(ck & en);
 endmodule
 
+// hack
+.model logic logic delay=1n
+
 list
 
 !make test_vcd01.so > /dev/null
@@ -32,12 +37,14 @@ module tb(p, n, e);
 	clock #() c1(p);
 endmodule
 
+`timescale 1p/1n
+
 tb t(p, n, e);
 vsine #(.freq(1e6)) v1(e, \0 );
 
 .model logic logic
 
-`print tran l(n) l(p) v(e) control(0) iter(0)
+`print tran l(n) l(p) v(e) unit(t.i1) unit(t.c1.*) control(0) iter(0)
 `tran 1u basic
 status notime
 !echo

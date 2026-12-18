@@ -45,7 +45,7 @@ private:
   double _prev{-1.};
   int _int_nodes{0};
 public:
-//  explicit	DEV_VCDDUMP(COMMON_COMPONENT* c=nullptr);
+  explicit	DEV_VCDDUMP(COMMON_COMPONENT* c=nullptr) : COMPONENT(c) {}
   explicit	DEV_VCDDUMP() : COMPONENT() {}
   explicit	DEV_VCDDUMP(const DEV_VCDDUMP& p);
 		~DEV_VCDDUMP();
@@ -474,7 +474,8 @@ void DEV_VCDDUMP::tr_accept()
     }
   }else if(!ne){
   }else if(_prev < _sim->_time0){
-    int ticks = int(std::round(_sim->_time0 / _sim->_dtmin));
+    // BUG. the unit ought to be latched at instanciation time.
+    int ticks = int(std::round(_sim->_time0 / OPT::time_unit));
     _out << "#" << ticks << "\n";
 
     for (int i = 0;  i < matrix_nodes();  ++i) {
@@ -497,8 +498,19 @@ void DEV_VCDDUMP::tr_final()
   _out.flush();
 }
 /*--------------------------------------------------------------------------*/
+class LOGIC_NONE : public COMMON_LOGIC {
+private:
+  explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){untested();++_count;}
+  COMMON_COMPONENT* clone()const override {untested(); return new LOGIC_NONE(*this);}
+public:
+  explicit LOGIC_NONE(int c=0)		  :COMMON_LOGIC(c) {}
+  LOGICVAL logic_eval(const node_l*, int)const override {untested();
+    return lvXX;
+  }
+  std::string name()const override	  {untested();return "vcd";}
+}none(CC_STATIC);
 /*--------------------------------------------------------------------------*/
-static DEV_VCDDUMP p1;
+static DEV_VCDDUMP p1(&none);
 static DISPATCHER<CARD>::INSTALL d1(&device_dispatcher, "__vcddump", &p1);
 /*--------------------------------------------------------------------------*/
 // vim:ts=8:sw=2:noet:

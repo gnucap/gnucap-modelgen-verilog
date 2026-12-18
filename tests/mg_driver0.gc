@@ -3,6 +3,8 @@ attach ./modelgen_2.so
 
 verilog
 
+`timescale 1p/1p
+
 `modelgen test_driver0
 module clock(ck, en);
 	logic ck, en;

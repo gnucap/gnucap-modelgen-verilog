@@ -31,12 +31,13 @@
 #include <e_hsparam.h>
 #include <c_comand.h>
 #include <set>
-#include <e_logic.h>
+#include "e_logic__.h"
 /*--------------------------------------------------------------------------*/
 namespace{
 /*--------------------------------------------------------------------------*/
 // components with one node are unlikely.
 const size_t node_capacity_floor = 2;
+const std::string legacy_logic = "logic";
 /*--------------------------------------------------------------------------*/
 static void grow_nodes(int Index, node_t*& n, int& capacity, int capacity_floor)
 {
@@ -63,15 +64,21 @@ class COMMON_INSTANCE : public COMMON_COMPONENT {
   PARAM_LIST _params;
   std::vector<std::string> _port_names;
   std::string _logic;
+  double _time_unit{-1};
 public:
   COMMON_INSTANCE(int x) : COMMON_COMPONENT(x) {}
   COMMON_INSTANCE(COMMON_INSTANCE const& p) :
     COMMON_COMPONENT(p),
     _params(p._params),
     _port_names(p._port_names),
-    _logic(p._logic) {}
+    _logic(p._logic),
+    _time_unit(p._time_unit) {}
   COMMON_INSTANCE* clone()const override { return new COMMON_INSTANCE(*this); }
   std::string name()const override { untested();unreachable(); return "??";}
+  int num_ports()const {return int(_port_names.size()); }
+  std::string const& port_name(int i)const {return _port_names[i]; }
+  void set_port(std::string const& p) {_port_names.push_back(p);}
+#if __cplusplus < 202002L
   int compare(COMMON const& p)const override {
     if(this == &p){ untested();
       return 0;
@@ -82,15 +89,14 @@ public:
     bool rv = x
         && _proto == x->_proto
         && _logic == x->_logic
+        && _time_unit == x->_time_unit
         && _params == x->_params
         && _port_names == x->_port_names
         && _modelname == x->_modelname;
     return !rv;
   }
-  int num_ports()const {return int(_port_names.size()); }
-  std::string const& port_name(int i)const {return _port_names[i]; }
-  void set_port(std::string const& p) {_port_names.push_back(p);}
-#if __cplusplus >= 202002L
+  bool has_less()const override {return false;} // incomplete
+#else // c++20
   bool operator<(COMMON_COMPONENT const& p)const override { untested();
     return compare(p) < 0;
   }
@@ -112,6 +118,8 @@ public:
       return cp<0?-1:1;
     }else if((c = _logic.compare(x->_logic))) { untested();
       return c;
+    }else if(double d = _time_unit - x->_time_unit) { untested();
+      return d>0.?1:-1;
     }else if((c = _params.compare(x->_params))) { untested();
       return c;
     }else{ untested();
@@ -137,8 +145,8 @@ public:
       throw(Exception_Clash("parameter " + Name + " already set"));
     }
   }
-  void set_logic(std::string const& l) { _logic = l; }
   std::string logic_name()const { return _logic; }
+  double time_unit()const { return _time_unit; }
 
   bool param_is_printable(int)const override { return true; }
   std::string param_name(int i)const override
@@ -158,6 +166,7 @@ public:
   }
 public:
   PARAM_LIST* params()override {untested(); return &_params;}
+  void latch_logic_defaults(std::string legacy);
 };
 /*--------------------------------------------------------------------------*/
 static COMMON_INSTANCE* Default_SUBCKT()
@@ -184,7 +193,7 @@ public:
 		~INSTANCE();
   CARD*		clone_instance()const override {
     if(!_parent) {
-    }else if(_parent->subckt()->size() == 1){
+    }else if(_parent->subckt()->size() == 1){ untested();
       return (*_parent->subckt()->begin())->clone_instance();
     }else{ untested();
     }
@@ -197,7 +206,7 @@ public:
 
     // is this an error?
     INSTANCE* new_instance = new INSTANCE(*this);
-    if(_proto){
+    if(_proto){ untested();
       new_instance->_parent = (COMPONENT const*)_proto;
     }else{
     }
@@ -220,7 +229,7 @@ public:
     return new_instance;
   }
 private: // override virtual
-  char		id_letter()const override {return 'X';}
+  char		id_letter()const override { untested();return 'X';}
   bool		print_type_in_spice()const override{return true;}
   std::string   value_name()const override {return "#";}
 protected:
@@ -244,7 +253,7 @@ protected:
   int		ext_nodes()const override	{return net_nodes();}
   int		matrix_nodes()const override	{ untested();return 0;}
 private:
-  bool		makes_own_scope()const override {return false;}
+  bool		makes_own_scope()const override { untested();return false;}
 
 protected:
 protected:
@@ -301,7 +310,7 @@ private: // overrides
     trace2("spbi", I, Value);
 
     if(I==-10){
-      cp->set_logic(Value);
+      cp->latch_logic_defaults(Value);
     }else{
       assert(I>=0);
       cp->set_param_by_index(cp->param_count(), Value, 0);
@@ -421,13 +430,25 @@ DISPATCHER<CARD>::INSTALL dd(&device_dispatcher, "instance_proto", &pp);
 /*--------------------------------------------------------------------------*/
 class attributes_xs : public CKT_BASE{
 public:
-  ATTRIB_LIST_p& set(tag_t t){
+  ATTRIB_LIST_p& set(tag_t t){ untested();
     return set_attributes(t);
   }
   bool has_attributes(tag_t x)const {return CKT_BASE::has_attributes(x); }
   const ATTRIB_LIST_p& attributes(tag_t x)const {return CKT_BASE::attributes(x); }
   ATTRIB_LIST_p&   set_attributes(tag_t x)	{return CKT_BASE::set_attributes(x); }
 }attr;
+/*--------------------------------------------------------------------------*/
+void COMMON_INSTANCE::latch_logic_defaults(std::string legacy)
+{
+  trace1("latch_logic_defaults", legacy);
+  if(OPT::default_logic) {
+    _logic = OPT::default_logic->short_label();
+    trace2("lld", legacy, _logic);
+  }else{ untested();
+    incomplete();
+  }
+  _time_unit = OPT::time_unit;
+}
 /*--------------------------------------------------------------------------*/
 CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* Proto) const
 {
@@ -461,7 +482,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
   if(cl && has_attributes(cl->id_tag())) {
     trace2("INSTANCE::prepare_overload attr?", modelname, attributes(cl->id_tag())->string(tag_t()));
-  }else if(cl && has_attributes(model->id_tag())) {
+  }else if(cl && has_attributes(model->id_tag())) { untested();
     trace2("INSTANCE::prepare_overload attr?", modelname, attributes(model->id_tag())->string(tag_t()));
     attr.set(cl->id_tag()) = attributes(model->id_tag());
   }else{
@@ -504,7 +525,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
       if(i<cur->net_nodes()){
 	// OK
-      }else if(i<cur->net_nodes()+cur->num_current_ports()){
+      }else if(i<cur->net_nodes()+cur->num_current_ports()){ untested();
 	std::string branch_name = Proto->port_value(i); // v.substr(1);
 	cur->set_port_by_index(i, branch_name);
 	// assert(0); // later
@@ -517,7 +538,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 	    + std::to_string(cur->min_nodes()) +"\n");
     }else{
     }
-  }catch(Exception const& e){
+  }catch(Exception const& e){ untested();
     trace1("discard", long_label());
     // TODO: include proto name attribute
     error(bLOG, long_label() + " discarded (ports): " + e.message() + "\n");
@@ -528,7 +549,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
   if(cur){
     cur = set_overload_params(cur);
-  }else{
+  }else{ untested();
   }
   if(cur){
     Proto->subckt()->push_back(cur);
@@ -760,7 +781,7 @@ CARD* INSTANCE::deflate()
 	if(c->n_(ii).e_() != INVALID_NODE){
 	  const node_t& nn = n_(c->n_(ii).e_());
 	  c->n_(ii) = nn;
-	}else{
+	}else{ untested();
 	}
 	if(c->n_(ii).is_used()) {
 	  n_(ii).set_used();
@@ -890,17 +911,48 @@ void INSTANCE::renew_subckt_(const CARD* model, PARAM_LIST const* p)
   }
 }
 /*--------------------------------------------------------------------------*/
-void set_logic_type(CARD_LIST* scope, std::string const& name)
+// remove?
+void prop_logic_params(CARD_LIST* scope, std::string const& name, double time_unit)
 {
   for(auto ci : *scope){
     auto dev = prechecked_cast<COMPONENT*>(ci);
     assert(dev);
     if(!dev->common()){
-    }else if(dynamic_cast<COMMON_LOGIC const*>(dev->common())){
-
+    }else if(dynamic_cast<COMMON_LOGIC_ const*>(dev->common())){
+      trace3("prop_logic_params1", dev->long_label(), name, time_unit);
       auto cc = dev->common()->clone();
-      cc->set_modelname(name);
-      trace2("LOGIC?", dev->long_label(), dev->common()->modelname());
+      auto cl = prechecked_cast<COMMON_LOGIC_*>(cc);
+      assert(cl);
+      if(time_unit>0.){
+	cl->set_time_unit(time_unit);
+      }else{
+      }
+      if(name.size()){
+	cc->set_modelname(name);
+      }else if(time_unit == -1){
+	trace3("prop_logic_params1b", dev->long_label(), name, time_unit);
+      }else{
+	trace3("prop_logic_params1c", dev->long_label(), name, time_unit);
+	cc->set_modelname(name);
+      }
+      dev->attach_common(cc);
+    }else if(dynamic_cast<COMMON_LOGIC const*>(dev->common())){
+      auto cc = dev->common()->clone();
+      auto cl = prechecked_cast<COMMON_LOGIC*>(cc);
+      assert(cl);
+      if(name.size()){
+	cc->set_modelname(name);
+      }else{
+      }
+
+
+      if(name == ""){
+	trace3("prop_logic_params2", dev->long_label(), name, time_unit);
+//	cc->set_modelname(legacy_logic);
+      }else{
+	trace3("prop_logic_params3", dev->long_label(), name, time_unit);
+//	cc->set_modelname(name);
+      }
       dev->attach_common(cc);
     }else{
     }
@@ -941,7 +993,8 @@ void INSTANCE::expand_first_()
   subckt()->set_verilog_math();
   subckt()->set_owner(owner()); // TODO: renew_subckt with alternative owner?
 
-  set_logic_type(subckt(), c->logic_name());
+  // assert(c->time_unit()!=-1);
+  prop_logic_params(subckt(), c->logic_name(), c->time_unit());
   subckt()->precalc_first();
   expand_sift();
 
@@ -962,8 +1015,8 @@ void INSTANCE::expand_first_()
     node_t& lower = dev->n_(ii);
     lower.map_subckt_node(&n_(0), this);
   }
-  for (;  ii < net_nodes();  ++ii) {
-    if(ii < dev->net_nodes() + dev->num_current_ports()){
+  for (;  ii < net_nodes();  ++ii) { untested();
+    if(ii < dev->net_nodes() + dev->num_current_ports()){ untested();
       std::string branch_name = port_value(ii);
       dev->set_port_by_index(ii, branch_name);
     }else{ untested();
@@ -1008,7 +1061,7 @@ void INSTANCE::expand_sift()
       assert(gotit);
       *j = nullptr;
     }else if(eff_param_count(d) > eff_param_count(gotit)){
-      if(desc.size()){ untested();
+      if(desc.size()){
 	error(bLOG, long_label() + " rejecting candidate, more params: \"" + desc + "\".\n");
       }else{
 	error(bLOG, long_label() + " tie break: " + param_count_string(gotit) + " vs. " +
@@ -1041,7 +1094,7 @@ void INSTANCE::expand_sift()
     }else if(d->max_nodes() > gotit->max_nodes()){ untested();
       error(bLOG, long_label() + " port tie break: " + to_string(gotit->max_nodes()) + " vs. " +
 	  to_string(d->max_nodes()) + "\n");
-    }else if(d->max_nodes() < gotit->max_nodes()){
+    }else if(d->max_nodes() < gotit->max_nodes()){ untested();
       error(bLOG, long_label() + " port tie break: " + to_string(gotit->max_nodes()) + " vs. " +
 	  to_string(d->max_nodes()) + "\n");
       assert(gotit);
@@ -1271,7 +1324,7 @@ const std::string INSTANCE::port_value(int i) const
 {
   if(_cloned_from == &p1){
     return COMPONENT::port_value(i);
-  }else if(_cloned_from){
+  }else if(_cloned_from){ untested();
     return(_cloned_from->port_value(i));
   }else{
     return COMPONENT::port_value(i);

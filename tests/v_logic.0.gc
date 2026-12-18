@@ -38,7 +38,7 @@ resistor #(1e9) r1(c1, gnd);
 
 list
 
-print tran v(clk) v(c0) v(c1)
+print tran v(clk) v(c0) v(c1) l(c*)
 tran 1n
 
 status notime

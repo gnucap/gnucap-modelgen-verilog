@@ -3,6 +3,8 @@ attach ./modelgen_2.so
 options traceadv
 verilog
 
+`timescale 1p/1n
+
 `modelgen test_vcd00
 module clock(ck);
 	logic ck, en;
@@ -33,9 +35,9 @@ endmodule
 
 tb t(p, n);
 
-.model logic logic
+// .model logic logic
 
-`print tran l(n) l(p) control(0) iter(0)
+`print tran l(n) l(p) unit(t.c1.*) control(0) iter(0)
 `tran 1u basic
 status notime
 !echo

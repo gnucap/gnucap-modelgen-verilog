@@ -8,13 +8,15 @@ discipline logicslow;
   domain discrete;
 enddiscipline
 
+`timescale 1p/1p
+
 `default_discipline logicfast
 module invfast(out, in);
 	inout out, in;
 	electrical out, in;
 	nand #(1) n1(out_, in_);
-	c_d_a d1(out, out_);
-	c_a_d d2(in_, in);
+	c_d_a #(.model("logicfast")) d1(out, out_);
+	c_a_d #(.model("logicfast")) d2(in_, in);
 endmodule
 
 `default_discipline logicslow
@@ -22,8 +24,8 @@ module invslow(out, in);
 	inout out, in;
 	electrical out, in;
 	nand #(20) n1(out_, in_);
-	c_d_a d1(out, out_);
-	c_a_d d2(in_, in);
+	c_d_a #(.model("logicslow")) d1(out, out_);
+	c_a_d #(.model("logicslow")) d2(in_, in);
 endmodule
 
 ground gnd;
@@ -42,7 +44,8 @@ resistor #(1e9) r1(c1, gnd);
 
 list
 
-print tran v(clk) v(c0) v(c1) iter(0)
+print tran v(clk) v(c0) v(c1) l(i*.n1) delay(i*.n1) iter(0) control(0)
+print tran v(clk) v(c0) v(c1) iter(0) control(0)
 tran 1n
 print tran v(clk) v(c0) v(c1) l(i2.d2) v(i2.d1) iter(0)
 tran 1.1n

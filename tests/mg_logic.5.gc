@@ -5,6 +5,8 @@ options trtol=1
 
 verilog
 
+`timescale 1p/1p
+
 `modelgen test_logic_5
 module test(ck, en);
 	logic ck, en, c;
@@ -26,14 +28,15 @@ list
 !make test_logic_5.so > /dev/null
 attach ./test_logic_5.so
 
-.model logic logic delay=1p rise=20p fall=20p
+.model logic2 logic delay=1p rise=20p fall=20p
+// .model logic logic delay=1p rise=20p fall=20p
 
 test t1(ck, en);
-nand #(.delay(100)) n1(aa, ck, en);
+// nand #(.delay(100), .model("logic2")) n1(aa, ck, en);
 
 list
 
-print tran l(nodes) l(n1) fi(en)
+print tran l(nodes) l(n1) fi(en) unit(n1) unit(t1.*) iter(0)
 tran 2n basic trace=a
 status notime
 end

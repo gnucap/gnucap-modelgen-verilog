@@ -26,6 +26,7 @@
 #define E_LOGICNODE_H_
 #include "e_logicval.h"
 #include "e_logicnode.h"
+#include "e_logic.h" // COMMON_LOGIC
 #include "e_cardlist.h" // cm_hack
 /*--------------------------------------------------------------------------*/
 class INTERFACE LOGIC_NODE : public LOGIC_NODE_BASE {
@@ -64,7 +65,7 @@ void LOGIC_NODE::set_event(double delay, LOGICVAL v, CARD* Device)
   double ft = CKT_BASE::_sim->new_event(_sim->_time0 + delay, Device?:this);
   trace4("set_event", _sim->_time0, delay, ft, _sim->_dtmin);
   set_final_time(ft);
-  if (OPT::picky <= bTRACE) { untested();
+  if (OPT::picky <= bTRACE) {
     error(bTRACE, "%s:%u:%g new event\n",
 	  long_label().c_str(), d_iter(), final_time());
   }
