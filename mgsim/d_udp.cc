@@ -331,9 +331,7 @@ void DEV_LOGIC::precalc_last()
 void DEV_LOGIC::expand_first()
 {
   ELEMENT::expand_first();
-  untested();
   // attach_model();
-  untested();
 
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
