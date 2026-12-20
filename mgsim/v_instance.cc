@@ -781,8 +781,9 @@ CARD* INSTANCE::deflate()
 	if(c->n_(ii).e_() != INVALID_NODE){
 	  const node_t& nn = n_(c->n_(ii).e_());
 	  c->n_(ii) = nn;
-	}else{ untested();
+	}else{
 	}
+	// n_(ii).set_dir(c->n_(ii)); todo
 	if(c->n_(ii).is_used()) {
 	  n_(ii).set_used();
 	}else{
@@ -1014,6 +1015,10 @@ void INSTANCE::expand_first_()
   for (;  ii < dev->net_nodes();  ++ii) {
     node_t& lower = dev->n_(ii);
     lower.map_subckt_node(&n_(0), this);
+    if(lower.e_()==INVALID_NODE){
+    }else {
+      n_(lower.e_()).set_dir(lower);
+    }
   }
   for (;  ii < net_nodes();  ++ii) { untested();
     if(ii < dev->net_nodes() + dev->num_current_ports()){ untested();
