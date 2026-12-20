@@ -430,7 +430,7 @@ DISPATCHER<CARD>::INSTALL dd(&device_dispatcher, "instance_proto", &pp);
 /*--------------------------------------------------------------------------*/
 class attributes_xs : public CKT_BASE{
 public:
-  ATTRIB_LIST_p& set(tag_t t){ untested();
+  ATTRIB_LIST_p& set(tag_t t){
     return set_attributes(t);
   }
   bool has_attributes(tag_t x)const {return CKT_BASE::has_attributes(x); }
@@ -482,7 +482,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
   if(cl && has_attributes(cl->id_tag())) {
     trace2("INSTANCE::prepare_overload attr?", modelname, attributes(cl->id_tag())->string(tag_t()));
-  }else if(cl && has_attributes(model->id_tag())) { untested();
+  }else if(cl && has_attributes(model->id_tag())) {
     trace2("INSTANCE::prepare_overload attr?", modelname, attributes(model->id_tag())->string(tag_t()));
     attr.set(cl->id_tag()) = attributes(model->id_tag());
   }else{
@@ -525,7 +525,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
       if(i<cur->net_nodes()){
 	// OK
-      }else if(i<cur->net_nodes()+cur->num_current_ports()){ untested();
+      }else if(i<cur->net_nodes()+cur->num_current_ports()){
 	std::string branch_name = Proto->port_value(i); // v.substr(1);
 	cur->set_port_by_index(i, branch_name);
 	// assert(0); // later
@@ -538,7 +538,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 	    + std::to_string(cur->min_nodes()) +"\n");
     }else{
     }
-  }catch(Exception const& e){ untested();
+  }catch(Exception const& e){
     trace1("discard", long_label());
     // TODO: include proto name attribute
     error(bLOG, long_label() + " discarded (ports): " + e.message() + "\n");
@@ -549,7 +549,7 @@ CARD* INSTANCE::prepare_overload(CARD* model, std::string modelname, INSTANCE* P
 
   if(cur){
     cur = set_overload_params(cur);
-  }else{ untested();
+  }else{
   }
   if(cur){
     Proto->subckt()->push_back(cur);
@@ -1020,8 +1020,8 @@ void INSTANCE::expand_first_()
       n_(lower.e_()).set_dir(lower);
     }
   }
-  for (;  ii < net_nodes();  ++ii) { untested();
-    if(ii < dev->net_nodes() + dev->num_current_ports()){ untested();
+  for (;  ii < net_nodes();  ++ii) {
+    if(ii < dev->net_nodes() + dev->num_current_ports()){
       std::string branch_name = port_value(ii);
       dev->set_port_by_index(ii, branch_name);
     }else{ untested();
@@ -1099,7 +1099,7 @@ void INSTANCE::expand_sift()
     }else if(d->max_nodes() > gotit->max_nodes()){ untested();
       error(bLOG, long_label() + " port tie break: " + to_string(gotit->max_nodes()) + " vs. " +
 	  to_string(d->max_nodes()) + "\n");
-    }else if(d->max_nodes() < gotit->max_nodes()){ untested();
+    }else if(d->max_nodes() < gotit->max_nodes()){
       error(bLOG, long_label() + " port tie break: " + to_string(gotit->max_nodes()) + " vs. " +
 	  to_string(d->max_nodes()) + "\n");
       assert(gotit);
@@ -1329,7 +1329,7 @@ const std::string INSTANCE::port_value(int i) const
 {
   if(_cloned_from == &p1){
     return COMPONENT::port_value(i);
-  }else if(_cloned_from){ untested();
+  }else if(_cloned_from){
     return(_cloned_from->port_value(i));
   }else{
     return COMPONENT::port_value(i);

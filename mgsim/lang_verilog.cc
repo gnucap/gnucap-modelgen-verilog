@@ -1069,6 +1069,15 @@ public:
     _n.new_node(name, this);
     set_label(name);
 
+    NODE* n = Scope->nodes()->new_node(name);
+    assert(_n.n_());
+    assert(_n.n_()->type_number()!=INVALID_NODE);
+    assert(!n->n_(0).n_());
+    int uu = n->n_(0).e_();
+    n->n_(0).set_type(_n.n_());
+    assert( uu == n->n_(0).e_());
+    // n->n_(0).set_used();
+
     // int s = param_count();
     // try{ untested();
     //   set_param_by_index(s, name, 0);

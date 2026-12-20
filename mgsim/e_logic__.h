@@ -46,7 +46,7 @@ public:
     }
   }
 //  void set_param_by_index(int, std::string&, int)override;
-  void set_time_unit(double d) { untested(); assert(d>0.); _time_unit = d;}
+  void set_time_unit(double d) { assert(d>0.); _time_unit = d;}
   double time_unit()const { return _time_unit; }
   void set_param_by_index(int I, std::string& Value, int Offset)override {
     COMMON_LOGIC::set_param_by_index(I, Value, Offset);

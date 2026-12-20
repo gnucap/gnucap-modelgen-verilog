@@ -500,8 +500,8 @@ void DEV_VCDDUMP::tr_final()
 /*--------------------------------------------------------------------------*/
 class LOGIC_NONE : public COMMON_LOGIC {
 private:
-  explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){untested();++_count;}
-  COMMON_COMPONENT* clone()const override {untested(); return new LOGIC_NONE(*this);}
+  explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){++_count;}
+  COMMON_COMPONENT* clone()const override { return new LOGIC_NONE(*this);}
 public:
   explicit LOGIC_NONE(int c=0)		  :COMMON_LOGIC(c) {}
   LOGICVAL logic_eval(const node_l*, int)const override {untested();

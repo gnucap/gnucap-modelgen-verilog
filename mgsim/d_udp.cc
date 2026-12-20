@@ -106,7 +106,7 @@ private: // override virtuals
   node_l& n_(int i)const override {
     assert(_nodes); assert(i>=0); assert(i<PORTS_PER_GATE); return _nodes[i];
   }
-  std::string port_name(int i)const override { untested();
+  std::string port_name(int i)const override {
     assert(i >= 0);
     assert(i < PORTS_PER_GATE);
     const COMMON_LOGIC* c = dynamic_cast<const COMMON_LOGIC*>(common());
@@ -408,7 +408,7 @@ void DEV_LOGIC::tr_begin()
 {
   ELEMENT::tr_begin();
   for (int ii = 1;  ii < net_nodes();  ++ii) {
-    if(!_nodes[ii]->is_digital()){ untested();
+    if(!_nodes[ii]->is_digital()){
       throw Exception(long_label() + " ." + port_name(ii) // + "(" + port_value(ii) + ")
 	  + ": need discrete net. use connect modules or legacy logic.");
     }else{
