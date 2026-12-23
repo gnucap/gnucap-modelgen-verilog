@@ -1,7 +1,6 @@
 attach ./modelgen_2.so
 load vams/vpulse.so
 load vams/vsine.so
-load ./reject.so
 
 // options trace
 
@@ -68,12 +67,18 @@ attach ./test_connect_1.so
 ground gnd;
 vsine #(.ampl(2.5), .phase(3.1415/2), .offset(2.5), .freq(.5e8)) v1(wave, gnd);
 ad #() u1(ck, wave);
+
 inv #(.model("logic"), .delay(5000)) i1(ii, ck);
+admittance #(0) y1 (aii, gnd);
 another_d2a a1 (.o(aii), .i(ii));
+
+inv #(.model("logic"), .delay(5000)) i2(jj, ck);
+admittance #(0) y2 (jj, gnd);
+another_d2a a2 (.o(jj), .i(jj));
 
 .model logic logic delay=1p rise=10p fall=10p
 
-print tran v(wave) l(ck) l(ii) out_val(a1) v(aii) lastchange(ii) control(0) iter(0)
+print tran v(wave) l(ck) l(ii) l(jj) v(y*) control(0) iter(0)
 tran 60n basic trace=n
 
 
