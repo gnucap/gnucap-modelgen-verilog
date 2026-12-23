@@ -123,10 +123,14 @@ DEV_D_A::DEV_D_A(const DEV_D_A& p)
     assert(_nodes[ii] == p._nodes[ii]);
   }
   ++_count;
+
+  trace1("DEV_A_D::DEV_A_D", common()->modelname());
+  assert(common()->modelname() == p.common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_D_A::expand()
 {
+  trace1("DEV_D_A::expand0", common()->modelname());
   ELEMENT::expand();
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
@@ -139,6 +143,7 @@ void DEV_D_A::expand()
     throw Exception_Model_Type_Mismatch(long_label(), c->modelname(), "logic family (LOGIC)");
   }else{
   }
+  trace1("DEV_D_A::expand1", common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_D_A::dc_advance()

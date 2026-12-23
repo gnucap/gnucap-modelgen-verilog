@@ -18,9 +18,10 @@ endprimitive;
 module rise(out, in);
   logic in;
   logic out;
+  parameter integer delay=17;
   input in;
   output out;
-  inv #(.delay(17)) i1(p1, in);
+  inv #(.delay(delay)) i1(p1, in);
   myand #(.delay(17)) i2(out, p1, in);
 endmodule
 

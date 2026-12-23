@@ -13,6 +13,7 @@ endmodule
 
 ground gnd;
 vpulse #(.val0(0), .val1(3), .width(1n), .td(1n)) v1(pulse, gnd);
+c_a_d #(.model("cn_logic")) p(pulse, pulse);
 rise r1(edg, pulse);
 
 print tran v(pulse) l(edg) v(edg)

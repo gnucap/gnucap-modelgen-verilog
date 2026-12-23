@@ -1,5 +1,5 @@
 // logic kluge.
 // will be replaced by disciplines and connectrules
 
-.model logic logic delay=1p vmax=3
-`default_discipline logic
+`timescale 1p / 1p
+.model cn_logic logic delay=1p vmax=3

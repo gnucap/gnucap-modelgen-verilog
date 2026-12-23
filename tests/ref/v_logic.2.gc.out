@@ -10,8 +10,8 @@ module invfast (.out(out),.in(in));
   electrical out;
   electrical in;
   nand #(1) n1 (out, in);
-  c_d_a #() d1 (out, out);
-  c_a_d #() d2 (in, in);
+  c_d_a #(.model("logicfast")) d1 (out, out);
+  c_a_d #(.model("logicfast")) d2 (in, in);
 endmodule // invfast
 
 `default_discipline logicslow
@@ -20,8 +20,8 @@ module invslow (.out(out),.in(in));
   electrical out;
   electrical in;
   nand #(20) n1 (out, in);
-  c_d_a #() d1 (out, out);
-  c_a_d #() d2 (in, in);
+  c_d_a #(.model("logicslow")) d1 (out, out);
+  c_a_d #(.model("logicslow")) d2 (in, in);
 endmodule // invslow
 
 ground gnd;

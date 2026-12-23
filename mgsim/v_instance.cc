@@ -670,7 +670,7 @@ void INSTANCE::collect_overloads(INSTANCE* Proto) const
   assert(!Proto->scope()->size());
 
 #ifdef DO_TRACE
-  for(auto n : *(Proto->subckt()->nodes())){ untested();
+  for(auto n : *(Proto->subckt()->nodes())){
     trace1("node", n.first);
   }
 #endif
@@ -928,7 +928,8 @@ void prop_logic_params(CARD_LIST* scope, std::string const& name, double time_un
 	cl->set_time_unit(time_unit);
       }else{
       }
-      if(name.size()){
+      if(cc->modelname().size()){
+      }else if(name.size()){
 	cc->set_modelname(name);
       }else if(time_unit == -1){
 	trace3("prop_logic_params1b", dev->long_label(), name, time_unit);

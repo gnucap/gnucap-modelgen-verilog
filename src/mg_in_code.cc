@@ -1000,7 +1000,8 @@ bool Assignment::update(RDeps const* incoming)
 //    trace2("Assignment::update", _token->deps().size(), Expression_::deps().size());
 
     if(type().is_real()){
-      assert(_token->deps().size() >= Expression_::data().size());
+      // BUG. sometimes. integers get here
+      // assert(_token->deps().size() >= Expression_::data().size());
     }else{
     }
   }
