@@ -28,6 +28,9 @@ Node Node_Map::mg_ground_node("", 0);
 void Node::new_token(std::string const& name)
 {
   assert(!_token);
+  if(is_discrete()){ untested();
+  }else{
+  }
   _token = new Token_NODE(name, this, new TData());
 }
 /*--------------------------------------------------------------------------*/

@@ -13,6 +13,7 @@ enddiscipline
 module rise(out, in, p1);
   logic in;
   logic out;
+  logic p1;
   input in;
   output out;
   output p1;

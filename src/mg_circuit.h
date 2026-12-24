@@ -156,7 +156,7 @@ public:
   virtual std::string state()const	{return _state;}
   virtual int	     net_nodes()const	{return int(ports().size());}
   virtual int	     num_states()const	{ untested();unreachable(); return 0;}
-  virtual int	     num_args()const	{ untested(); return 0;}
+  virtual int	     num_values()const	{ return 0;}
   virtual bool is_used()const {return true;} // incomplete.
   virtual bool is_used_in_branch()const {return true;} // incomplete.
   virtual std::string const& port_name(int)const {
@@ -262,6 +262,7 @@ public:
   bool has_pot_source()const;
   bool is_source()const {return _source || has_pot_source() || has_flow_source();}
   bool is_shadow_source()const;
+  int num_values()const override;
   int num_states()const override;
   Discipline const* discipline()const override;
   Nature const* nature()const override;

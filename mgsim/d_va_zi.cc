@@ -80,7 +80,7 @@ public:
     _delay(x._delay), _period(x._period), _ttime(x._ttime) {}
   COMMON_ZIFILTER* clone()const override {return new COMMON_ZIFILTER(*this);}
 
-  bool operator==(const COMMON_COMPONENT& x)const override;
+  int compare(const COMMON& x)const override;
   void set_param_by_index(int I, std::string& Value, int Offset)override;
   int set_param_by_name(std::string Name, std::string Value)override;
   void precalc_last(const PARAM_LIST* par_scope)override;
@@ -280,14 +280,25 @@ void COMMON_ZIFILTER::precalc_last(const PARAM_LIST* par_scope)
   e_val(&_delay, 0. , par_scope);
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_ZIFILTER::operator==(const COMMON_COMPONENT& x)const
+int COMMON_ZIFILTER::compare(COMMON const& x) const
 {
-  const COMMON_ZIFILTER* p = dynamic_cast<const COMMON_ZIFILTER*>(&x);
-  return (p
-    && _period == p->_period
-    && _ttime == p->_ttime
-    && _delay == p->_delay
-    && COMMON_RF_BASE::operator==(x));
+  int c;
+  if((c = COMMON_RF_BASE::compare(x))) {
+    return c;
+  }else{
+  }
+
+  auto p = prechecked_cast<const COMMON_ZIFILTER*>(&x);
+  assert(p);
+  if((c = _period.compare(p->_period))) {
+    return c;
+  }else if((c = _ttime.compare(p->_ttime))) {
+    return c;
+  }else if((c = _delay.compare(p->_delay))) { untested();
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_ZIFILTER::set_param_by_name(std::string Name, std::string Value)

@@ -1,0 +1,37 @@
+#Time       v(n)       v(p)      
+ 0.         0.         0.        
+ 0.01       0.         0.062791  
+ 0.02       0.         0.12533   
+ 0.27       0.         0.99211   
+ 0.4525     0.         0.29404   
+ 0.635      0.        -0.75011   
+ 0.8175     0.        -0.9114    
+ 1.         0.         0.        
+Gnucap   System status
+iterations: op=0, dc=0, tran=24, fourier=0, total=32
+transient timesteps: accepted=8, rejected=0, total=8
+nodes: user=1, subckt=0, model=1, total=2
+dctran density=75.0%, ac density=75.0%
+$timescale 1 ns $end
+$scope module t.t1 $end
+$var real 64 ! p $end
+$upscope $end
+$enddefinitions $end
+$dumpvars
+r0. !
+$end
+#10000000
+r0.06279051952931337 !
+#20000000
+r0.1253332335643043 !
+#270000000
+r0.9921147013144778 !
+#452500000
+r0.2940403252323042 !
+#635000000
+r-0.7501110696304595 !
+#817500000
+r-0.9114032766354452 !
+#1000000000
+r-2.910383045673371e-16 !
+

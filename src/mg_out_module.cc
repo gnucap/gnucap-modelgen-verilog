@@ -134,12 +134,12 @@ static void make_tr_needs_eval(std::ostream& o, const Module& m)
       }
     }
   }
-  if(m.times()){ untested();
+  if(m.times()){
     // TODO. check if actually used.
     o__ "if(_time_by.event() < NEVER) {\n";
     o____ "return true;\n";
     o__ "}else";
-  }else{ untested();
+  }else{
   }
   o << "{\n";
   o____ "return false;\n";
@@ -151,6 +151,7 @@ static void make_tr_needs_eval(std::ostream& o, const Module& m)
 /*--------------------------------------------------------------------------*/
 // code.cc
 bool is_output_var(tag_t t);
+int multiplicity(tag_t t);
 /*--------------------------------------------------------------------------*/
 static void make_tr_probe_num(std::ostream& o, const Module& m)
 {
@@ -165,7 +166,15 @@ static void make_tr_probe_num(std::ostream& o, const Module& m)
 	// not a probe.
       }else if(is_output_var(tag_t(p))) {
 	o__ "if(n == \"" << v.first << "\"){\n";
-	o____ "return _v_._" << p->name() << ";\n";
+	o____ "return _v_._" << p->name();
+	int mm = multiplicity(tag_t(p));
+	if(mm > 0) {
+	  o << " * mfactor()";
+	}else if(mm < 0) {
+	  o << " / mfactor()";
+	}else{
+	}
+	o << ";\n";
 	o__ "}\n";
       }else{
       }
@@ -208,11 +217,19 @@ static void make_set_parameters(std::ostream& o, const Element_2& e, std::string
   }
   o << ", 0."; // value
   if (e.state() != "") {
-    o << ", /*states:*/" << e.num_states() << ", " << e.state() << ".ptr()";
+    o << ", /*states:*/" << e.num_states() << " + "
+                         << e.num_values() << ", " << e.state() << ".ptr()";
   }else{ untested();
     o << ", 0, nullptr";
   }
-  o << ", " << e.net_nodes() << ", nodes); // set\n";
+  int net_nodes = e.net_nodes();
+  if(net_nodes){
+  }else if(dynamic_cast<Filter const*>(&e)){
+    net_nodes = 2; // un-hack
+  }else{
+  }
+
+  o << ", " << net_nodes << ", nodes); // set\n";
 }
 /*--------------------------------------------------------------------------*/
 static void map_subdev_nodes(std::ostream& o, const Element_2& e)
@@ -677,6 +694,23 @@ static void make_tr_advance(std::ostream& o, const Module& m)
     "------------------------------------*/\n";
 }
 /*--------------------------------------------------------------------------*/
+static void make_tr_advance_recursive(std::ostream& o, const Module& m)
+{
+  o << "inline void MOD_" << m.identifier() << "::tr_advance_recursive()\n{\n";
+  o__ "if (tr_needs_advance()) {\n";
+  o__ "  tr_advance();\n";
+  o__ "  for (int ii=0; ii<net_nodes(); ++ii) {\n";
+  o__ "    assert(n_(ii));\n";
+  o__ "    if(n_(ii).is_output()){\n";
+  o__ "      n_(ii)->tr_advance_recursive();\n";
+  o__ "    }else{\n";
+  o__ "    }\n";
+  o__ "  }\n";
+  o__ "}else{\n";
+  o__ "}\n";
+  o << "}\n";
+}
+/*--------------------------------------------------------------------------*/
 static void make_tr_regress(std::ostream& o, const Module& m)
 {
   o << "inline void MOD_" << m.identifier() << "::tr_regress()\n{\n";
@@ -991,6 +1025,7 @@ static void make_module_class(std::ostream& o, Module const& m)
   // if(m.has_dc_advance()){
   make_dc_advance(o, m);
   // }
+  make_tr_advance_recursive(o, m);
   if(m.has_tr_advance()){
     make_tr_advance(o, m);
     make_tr_regress(o, m);
@@ -1250,7 +1285,7 @@ static void make_module_precalc_first(std::ostream& o, Module const& m)
   }
 
   o__ "if(subckt()){\n";
-  o____ "attach_common(nullptr);\n";
+  o____ "attach_common((COMMON*)nullptr);\n";
   o____ "attach_common(cc);\n";
   if(m.has_submodule()) {
     o____ "c = static_cast<COMMON_" << mid << "*>(mutable_common());\n";
@@ -1478,12 +1513,13 @@ static void make_module_expand(std::ostream& o, Module const& m)
   }
 
   o << "\n";
-  o__ "// clone filters\n";
 #if 1
-  for (auto i: m.circuit()->filters()){
+  o__ "// clone filters\n";
+  for (auto i: m.circuit()->filters()){ untested();
+    unreachable();
     if(i->has_branch()){ untested();
       unreachable();
-    }else{
+    }else{ untested();
       make_module_expand_one_branch(o, *i, m);
     }
   }

@@ -35,19 +35,6 @@
 #include <e_logicval.h>
 #include <cfenv>
 /*--------------------------------------------------------------------------*/
-inline int simulatorVersion()
-{
-  std::string lv = lib_version();
-  int l = int(lv.size());
-  if(l < 10){ untested();
-    return 0;
-  }else{ itested();
-    return atoi(lv.substr(l-2,l).c_str())
-         + atoi(lv.substr(l-5,l-3).c_str()) * 100
-         + atoi(lv.substr(l-10,l-6).c_str()) * 10000;
-  }
-}
-/*--------------------------------------------------------------------------*/
 namespace notstd {
 /*--------------------------------------------------------------------------*/
 template <class InputIter, class Size, class OutputIter>
@@ -1143,8 +1130,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -1155,6 +1142,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)

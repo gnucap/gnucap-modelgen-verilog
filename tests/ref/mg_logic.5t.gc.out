@@ -1,0 +1,14 @@
+test #() t1 (ck, en);
+nand #(.delay(100)) n1 (aa, ck, en);
+#Time       l(aa)      l(ck)      l(en)      l(n1)      fi(en)     unit(n1)   iter(0)   
+ 0.         3.         3.         0.2        3.         Inf        1.E-9      3.        
+ 20.E-12    3.         3.         0.2        3.         Inf        1.E-9      2.        
+go
+ 1.E-9      3.         3.         1.2        3.         1.001E-9   1.E-9      2.        
+ 1.001E-9   2.         2.         3.2        2.         Inf        1.E-9      2.        
+ 2.E-9      2.         2.         3.2        2.         Inf        1.E-9      3.        
+Gnucap   System status
+iterations: op=0, dc=0, tran=12, fourier=0, total=17
+transient timesteps: accepted=5, rejected=0, total=5
+nodes: user=0, subckt=0, model=0, total=0
+dctran density=0.0%, ac density=0.0%

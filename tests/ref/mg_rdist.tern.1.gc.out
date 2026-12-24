@@ -11,7 +11,7 @@ test_rppd #() a (x, y, z);
 >>>>>dc
 a: 1 candidate found for test_rppd
 a is "test_rppd from device_dispatcher"
-.R1: 1 candidate found for stub
+R1: 1 candidate found for stub
 a.R1 is "stub from top level"
 #          
  0.        

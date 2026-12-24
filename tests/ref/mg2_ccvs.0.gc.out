@@ -2,7 +2,7 @@ test_ccvs0 #() d1 (\2 , \0 , \1 , \0 );
 resistor #(.r(1)) r1 (\2 , \0 );
 isource #(.dc(i)) i1 (\0 , \1 );
 resistor #(.r(10.00001u)) r0 (\1 , \0 );
-parameter i=1
+parameter i=1;
 #           v(1)       v(2)       i(i1)      iter(0)    i(d1._b_cp_cn) i(r0)      cin(d1)   
  0.         0.         0.         0.         3.         0.         0.         0.        
  0.5        2.5u       0.74999    0.5        4.         0.25       0.25       0.25      

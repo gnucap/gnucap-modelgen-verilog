@@ -29,6 +29,7 @@ static void make_common_primitive(std::ostream& o, const Primitive& p)
   std::string base_class_name;
   base_class_name = "COMMON_LOGIC";
   o << "class " << class_name << " :public " << base_class_name << "{\n";
+  o__ "double _time_unit{-1};\n";
   o__ "explicit " << class_name << "(const " << class_name << "& p) : "
                   << base_class_name << "(p) { }\n";
   o__ "COMMON_COMPONENT* clone()const override {return new "<<class_name<<"(*this);}\n";
@@ -36,11 +37,11 @@ static void make_common_primitive(std::ostream& o, const Primitive& p)
   o__ "explicit " << class_name << "(int c=0) : " << base_class_name << "(c) {}\n";
   o__ "         ~" << class_name << "() {}\n";
   o << "private:\n";
-  o__ "bool    operator==(const COMMON_COMPONENT& x)const override {\n";
-  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
-  o____ "bool rv = p && " << base_class_name << "::operator==(x);\n";
-  o____ "return rv;\n";
-  o__ "}\n";
+//  o__ "int compare(const COMMON& x)const override {\n";
+//  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
+//  o____ "bool rv = p && !" << base_class_name << "::compare(x);\n";
+//  o____ "return !rv;\n";
+//  o__ "}\n";
   o__ "virtual LOGICVAL logic_eval(node_l const*, int)const override;\n";
   o__ "std::string name()const override {itested();return \"" << p.identifier() << "\";}\n";
   o__ "std::string port_name(int i)const override {\n";
@@ -56,6 +57,20 @@ static void make_common_primitive(std::ostream& o, const Primitive& p)
   o______ "return names[i];\n";
   o____ "}else{ untested();\n";
   o______ "return \"\";\n";
+  o____ "}\n";
+  o__ "}\n";
+
+  o__ "void precalc_last(PARAM_LIST const* scope) override {\n";
+  o__ "  COMMON_LOGIC::precalc_last(scope);\n";
+  o____ "if(has_model()){\n";
+  o______ "// leave it to baseclass\n";
+  o____ "}else{\n";
+  o______ "if(_time_unit != -1){untested();\n";
+  o______ "  _real_delay = _time_unit;\n";
+  o______ "}else{\n";
+  o______ "  _real_delay = OPT::time_unit;\n";
+  o______ "}\n";
+  o______ "_real_delay *= delay_arg();\n";
   o____ "}\n";
   o__ "}\n";
 

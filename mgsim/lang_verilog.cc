@@ -242,6 +242,8 @@ void LANG_VERILOG::move_attributes(tag_t from, tag_t to)
 void LANG_VERILOG::parse_args_instance(CS& cmd, CARD* x)
 {
   assert(x);
+//     std::string hack;
+//     x->set_param_by_index(-10, hack, 0);
 
   if (cmd >> "#(") {
     std::string attribs = parse_attributes(cmd);
@@ -1067,6 +1069,15 @@ public:
     _n.new_node(name, this);
     set_label(name);
 
+    NODE* n = Scope->nodes()->new_node(name);
+    assert(_n.n_());
+    assert(_n.n_()->type_number()!=INVALID_NODE);
+    assert(!n->n_(0).n_());
+    int uu = n->n_(0).e_();
+    n->n_(0).set_type(_n.n_());
+    assert( uu == n->n_(0).e_());
+    // n->n_(0).set_used();
+
     // int s = param_count();
     // try{ untested();
     //   set_param_by_index(s, name, 0);
@@ -1214,6 +1225,8 @@ COMPONENT* LANG_VERILOG::parse_instance(CS& cmd, COMPONENT* x)
     move_attributes(tag_t(&cmd), x->id_tag());
     parse_type(cmd, x);
     parse_args_instance(cmd, x);
+    // std::string hack;
+    // x->set_param_by_index(-10, hack, 0);
   }
   parse_label(cmd, x);
   parse_ports(cmd, x, false/*allow dups*/);
@@ -1645,14 +1658,23 @@ void LANG_VERILOG::print_command(OMSTREAM& o, const DEV_DOT* x)
 {
   assert(x);
   print_attributes(o, x->id_tag());
+  std::string const& s = x->s();
   std::string tt = ((CARD const*)x)->dev_type();
-  if(x->s().size()) {
-    o << x->s() << '\n';
+  if(s[0] == '.'){ untested();
+    o << "// spice? \"" << s << "\"\n";
+  }else if(s.size()) {
+    o << s;
+    if(s[0] == '`'){
+    }else if(s[s.size()-1] != ';'){
+      o << ';';
+    }else{
+    }
+    o << '\n';
   }else if(tt == "discipline") {
     print_discipline(o, x->n_(0).n_());
     o << ";\n";
-  }else if(int pc = x->param_count()) {
-    for(int i = 0; i < pc; ++i){
+  }else if(int pc = x->param_count()) { untested();
+    for(int i = 0; i < pc; ++i){ untested();
       o << ' ' << x->param_value(i);
     }
     o << ";\n";
@@ -1660,9 +1682,9 @@ void LANG_VERILOG::print_command(OMSTREAM& o, const DEV_DOT* x)
     o << tt << " ";
     dump_identifier(o, x->short_label());
     o << ";\n";
-  }else{
-    // DOT fallback.
-    o << x->s();
+  }else{ untested();
+    // DOT fallback
+    o << x->s() << '\n';
   }
 }
 /*--------------------------------------------------------------------------*/

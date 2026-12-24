@@ -1,0 +1,36 @@
+
+attach ./modelgen_2.so
+
+verilog
+
+`modelgen test_slew1ac
+module test(p,c);
+	inout p, c;
+	electrical p, c;
+	parameter real gm = 1.0;
+	(* desc="in" *) real vin;
+	analog begin
+		vin = V(c);
+		V(p) <+ slew(vin, 5, -5);
+	end
+endmodule
+`endmodelgen
+
+!make test_slew1ac.so > /dev/null
+attach ./test_slew1ac.so
+
+test #() dut(\2 ,\1 );
+
+spice
+
+Vin 1 0 sin f=1 a=1 delay={-.1} ac 1
+.op
+.print ac vm(1) vm(2)
+.ac 1 64 * 4
+.print tran v(nodes) clip(dut._b_slew_0_p_) control(0) iter(0)
+.tran 1
+.print ac vm(1) vm(2)
+.ac 1 64 * 4
+.tran 1.25 .1
+.ac 1 64 * 4
+.status notime

@@ -68,10 +68,6 @@ public:
 public:
   virtual DISCIPLINE const* discipline()const{return nullptr;};
   COMMON_COMPONENT* clone()const override { untested();unreachable(); return nullptr;}
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    return dynamic_cast<COMMON_VASRC const*>(&p)
-      && EVAL_BM_BASE::operator==(p);
-  }
   double flow_abstol() const{ untested();
     if(!discipline()){ untested();
       return OPT::abstol;
@@ -97,7 +93,6 @@ public:
   explicit COMMON_FILT(int i=CC_STATIC) : COMMON_COMPONENT(i) { }
   ~COMMON_FILT() { }
 public:
-  bool operator==(COMMON_COMPONENT const&)const override {untested(); return false;}
   //virtual DISCIPLINE const* discipline()const{untested(); return nullptr;};
   virtual int args(int) const{ untested(); return 0; }
 };
@@ -152,6 +147,39 @@ void map_sckt_nodes(CARD_LIST* l, node_t* nodes)
     }
   }
 }
+/*--------------------------------------------------------------------------*/
+class INTERFACE LOGIC_NODE : public LOGIC_NODE_BASE {
+private: // inhibited
+  explicit LOGIC_NODE(const LOGIC_NODE&) : LOGIC_NODE_BASE(){incomplete();unreachable();}
+public: // general use
+  explicit LOGIC_NODE(std::string const& s) : LOGIC_NODE_BASE(s) {}
+  explicit LOGIC_NODE(int i=-1) : LOGIC_NODE_BASE(i) {}
+	   ~LOGIC_NODE() {}
+public:
+  bool just_reached_stable()const;
+};
+/*--------------------------------------------------------------------------*/
+struct node_l : node_t {
+  LOGIC_NODE*       operator->()      { return &data(); }
+  LOGIC_NODE const* operator->()const { return &data(); }
+private:
+  LOGIC_NODE& data() const {
+#if 0
+    if(n_()->m_()==0) {
+      // tmp hack.
+      // think of it as an autoinserted connect module
+      // mimics traditional behaviour but probably wrong.
+      static LOGIC_NODE lg(0);
+      return lg;
+    }else
+#endif
+    {
+      auto n = prechecked_cast<LOGIC_NODE const*>(n_());
+      assert(n);
+      return *const_cast<LOGIC_NODE*>(n);
+    }
+  }
+};
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif
@@ -211,6 +239,19 @@ int dprintf(int fd, const char *format, ...)
 /*--------------------------------------------------------------------------*/
 } // namespace
 /*--------------------------------------------------------------------------*/
+inline int simulatorVersion()
+{
+  std::string lv = lib_version();
+  int l = int(lv.size());
+  if(l < 10){ untested();
+    return 0;
+  }else{ itested();
+    return atoi(lv.substr(l-2,l).c_str())
+         + atoi(lv.substr(l-5,l-3).c_str()) * 100
+         + atoi(lv.substr(l-10,l-6).c_str()) * 10000;
+  }
+}
+/*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif
 // vim:ts=8:sw=2:noet:
@@ -250,19 +291,6 @@ int dprintf(int fd, const char *format, ...)
 #include <e_model.h>
 #include <e_logicval.h>
 #include <cfenv>
-/*--------------------------------------------------------------------------*/
-inline int simulatorVersion()
-{
-  std::string lv = lib_version();
-  int l = int(lv.size());
-  if(l < 10){ untested();
-    return 0;
-  }else{ itested();
-    return atoi(lv.substr(l-2,l).c_str())
-         + atoi(lv.substr(l-5,l-3).c_str()) * 100
-         + atoi(lv.substr(l-10,l-6).c_str()) * 10000;
-  }
-}
 /*--------------------------------------------------------------------------*/
 namespace notstd {
 /*--------------------------------------------------------------------------*/
@@ -1359,8 +1387,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -1371,6 +1399,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
@@ -1657,7 +1687,7 @@ public:
 namespace n0{
 class MOD_resistor;
 class COMMON_resistor :public COMMON_COMPONENT{
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
   typedef MOD_resistor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -1670,18 +1700,11 @@ private:
 public:
   explicit COMMON_resistor(int c=0);
            ~COMMON_resistor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_resistor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -1747,7 +1770,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_resistor : public BASE_SUBCKT {
   typedef MOD_resistor MOD;
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -1758,6 +1781,7 @@ private: // node list
     n_p = 0, // .. connected to port
     n_n = 1, // .. connected to port
     n_white_noise_1_p = 2 /* used: 0 */,
+    _n_matrix_nodes = 3,
     I_b_white_noise_1_p_ = 3,
     I_b_p_n = 4,
     _n_total = 5
@@ -1832,6 +1856,7 @@ private: // overrides
   //void    tr_restore();        //BASE_SUBCKT
   void    tr_load()override{ trace1("tr_load", long_label());BASE_SUBCKT::tr_load();}
   void tr_begin()override;
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //TIME_PAIR  tr_review()override;         //BASE_SUBCKT
@@ -1847,7 +1872,7 @@ private: // overrides
   std::string dev_type()const override {return "resistor";}
   int max_nodes()const override {return 2;}
   int min_nodes()const override {return 0;}
-  int int_nodes()const override    {return 1;}
+  int int_nodes()const override    {return  _n_matrix_nodes - 2;}
   std::string value_name()const override {itested(); return "";}
   bool print_type_in_spice()const override {itested(); return false;}
   std::string port_name(int i)const override;
@@ -1883,8 +1908,9 @@ private: // branch state
 public: // states, _b_white_noise_1_p_;
   double _value_b_white_noise_1_p_;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_white_noise_1_p_;
@@ -1895,8 +1921,9 @@ public: // states, _b_white_noise_1_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -1943,7 +1970,7 @@ COMMON_resistor::~COMMON_resistor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_resistor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_resistor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -2005,36 +2032,32 @@ if(double tt = _temp_k - p->_temp_k){
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_resistor::compare(const COMMON_COMPONENT& x)const
+int COMMON_resistor::compare(const COMMON& x)const
 {
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_resistor* p = prechecked_cast<const COMMON_resistor*>(&x);
+  assert (p);
 if(double tt = _temp_k - p->_temp_k){
   return tt>0?1:-1;
 }
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_resistor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  return (p
+  bool eq = (p
     && _p_r == p->_p_r
     && _p___r == p->_p___r
     && _p___tc1 == p->_p___tc1
     && _p___tc2 == p->_p___tc2
     && _p___noisy == p->_p___noisy
     && _p___tnom == p->_p___tnom
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -2589,8 +2612,11 @@ inline void COMMON_resistor::tr_eval_analog(MOD_resistor* m) const
   auto& d = m;
   trace1("resistor::tr_eval_analog", d->long_label());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_1_p(m->n_(MOD__::n_white_noise_1_p)); // ref 17
+  (void) _v_n_white_noise_1_p;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
   class _V___i : public ddouble {
@@ -2742,8 +2768,11 @@ inline void COMMON_resistor::precalc_analog(MOD_resistor* m)
 {
 //OUT_ANALOG precalc
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_1_p(m->n_(MOD__::n_white_noise_1_p)); // ref 17
+  (void) _v_n_white_noise_1_p;
   ddouble _v___i(m->_v_.___i); // precalc 1068
   (void) _v___i;
   MOD_resistor const* p = m;
@@ -2824,8 +2853,11 @@ typedef MOD_resistor::ddouble ddouble;
 inline void COMMON_resistor::tr_advance_analog(MOD_resistor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_1_p(m->n_(MOD__::n_white_noise_1_p)); // ref 17
+  (void) _v_n_white_noise_1_p;
   double& _v___i(m->_v_.___i); // (1068)
   (void) _v___i;
   MOD_resistor const* p = m;
@@ -2877,8 +2909,11 @@ inline void COMMON_resistor::tr_regress_analog(MOD_resistor* m) const
   }else{
   }
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_1_p(m->n_(MOD__::n_white_noise_1_p)); // ref 17
+  (void) _v_n_white_noise_1_p;
   double& _v___i(m->_v_.___i); // (1068)
   (void) _v___i;
   MOD_resistor const* p = m;
@@ -2948,6 +2983,20 @@ inline void MOD_resistor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_resistor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_resistor::tr_advance()
 {
   COMMON_resistor const* c = prechecked_cast<COMMON_resistor const*>(common());
@@ -3025,7 +3074,7 @@ void MOD_resistor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -3097,7 +3146,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_white_noise_1_p_->set_parameters("_b_white_noise_1_p_", this, _b_white_noise_1_p_->mutable_common(), 0., /*states:*/2, _st_b_white_noise_1_p_.ptr(), 2, nodes); // set
+        _b_white_noise_1_p_->set_parameters("_b_white_noise_1_p_", this, _b_white_noise_1_p_->mutable_common(), 0., /*states:*/2 + 0, _st_b_white_noise_1_p_.ptr(), 2, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_white_noise_1_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -3123,7 +3172,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -3224,7 +3273,7 @@ void MOD_resistor::map_nodes()
 namespace n1{
 class MOD_resistor;
 class COMMON_resistor :public COMMON_COMPONENT{
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
   typedef MOD_resistor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -3237,18 +3286,11 @@ private:
 public:
   explicit COMMON_resistor(int c=0);
            ~COMMON_resistor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_resistor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_resistor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -3313,7 +3355,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_resistor : public BASE_SUBCKT {
   typedef MOD_resistor MOD;
-  typedef COMMON_resistor COMMON;
+  typedef COMMON_resistor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -3324,6 +3366,7 @@ private: // node list
     n_p = 0, // .. connected to port
     n_n = 1, // .. connected to port
     n_white_noise_0_p = 2 /* used: 0 */,
+    _n_matrix_nodes = 3,
     I_b_white_noise_0_p_ = 3,
     I_b_p_n = 4,
     _n_total = 5
@@ -3399,6 +3442,7 @@ private: // overrides
   //void    tr_restore();        //BASE_SUBCKT
   void    tr_load()override{ trace1("tr_load", long_label());BASE_SUBCKT::tr_load();}
   void tr_begin()override;
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //TIME_PAIR  tr_review()override;         //BASE_SUBCKT
@@ -3414,7 +3458,7 @@ private: // overrides
   std::string dev_type()const override {return "resistor";}
   int max_nodes()const override {return 2;}
   int min_nodes()const override {return 0;}
-  int int_nodes()const override    {return 1;}
+  int int_nodes()const override    {return  _n_matrix_nodes - 2;}
   std::string value_name()const override {itested(); return "";}
   bool print_type_in_spice()const override {itested(); return false;}
   std::string port_name(int i)const override;
@@ -3450,8 +3494,9 @@ private: // branch state
 public: // states, _b_white_noise_0_p_;
   double _value_b_white_noise_0_p_;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_white_noise_0_p_;
@@ -3462,8 +3507,9 @@ public: // states, _b_white_noise_0_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -3513,7 +3559,7 @@ COMMON_resistor::~COMMON_resistor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_resistor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_resistor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -3563,35 +3609,31 @@ if(double tt = _temp_k - p->_temp_k){
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_resistor::compare(const COMMON_COMPONENT& x)const
+int COMMON_resistor::compare(const COMMON& x)const
 {
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_resistor* p = prechecked_cast<const COMMON_resistor*>(&x);
+  assert (p);
 if(double tt = _temp_k - p->_temp_k){
   return tt>0?1:-1;
 }
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_resistor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_resistor* p = dynamic_cast<const COMMON_resistor*>(&x);
-  return (p
+  bool eq = (p
     && _p_r == p->_p_r
     && _p_tc1 == p->_p_tc1
     && _p_tc2 == p->_p_tc2
     && _p_noisy == p->_p_noisy
     && _p_tnom == p->_p_tnom
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -3998,6 +4040,7 @@ void EVAL__b_white_noise_0_p__::tr_eval(ELEMENT* d)const
       }
     }_v_dt(d);
     double /*?*/ _v_g; // local_var
+(void)_v_g;
 #pragma GCC diagnostic pop
       {
         //int, incomplete, $param_given
@@ -4137,6 +4180,7 @@ void EVAL__b_p_n_::tr_eval(ELEMENT* d)const
       }
     }_v_dt(d);
     double /*?*/ _v_g; // local_var
+(void)_v_g;
 #pragma GCC diagnostic pop
       {
         //int, incomplete, $param_given
@@ -4315,8 +4359,11 @@ inline void COMMON_resistor::tr_eval_analog(MOD_resistor* m) const
   auto& d = m;
   trace1("resistor::tr_eval_analog", d->long_label());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_0_p(m->n_(MOD__::n_white_noise_0_p)); // ref 17
+  (void) _v_n_white_noise_0_p;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
   class _V_i : public ddouble {
@@ -4401,6 +4448,7 @@ inline void COMMON_resistor::tr_eval_analog(MOD_resistor* m) const
       }
     }_v_dt(d);
     double /*?*/ _v_g; // local_var
+(void)_v_g;
 #pragma GCC diagnostic pop
       {
         //int, incomplete, $param_given
@@ -4550,8 +4598,11 @@ inline void COMMON_resistor::precalc_analog(MOD_resistor* m)
 {
 //OUT_ANALOG precalc
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_0_p(m->n_(MOD__::n_white_noise_0_p)); // ref 17
+  (void) _v_n_white_noise_0_p;
   ddouble _v_i(m->_v_._i); // precalc 1068
   (void) _v_i;
   MOD_resistor const* p = m;
@@ -4567,6 +4618,7 @@ inline void COMMON_resistor::precalc_analog(MOD_resistor* m)
     ddouble _v_dt(m->_v_._main._dt); // precalc 1068
     (void) _v_dt;
     double /*?*/ _v_g; // local_var
+(void)_v_g;
       {
         //int, incomplete, $param_given
         /*361, 1*/double f0;
@@ -4711,8 +4763,11 @@ typedef MOD_resistor::ddouble ddouble;
 inline void COMMON_resistor::tr_advance_analog(MOD_resistor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_0_p(m->n_(MOD__::n_white_noise_0_p)); // ref 17
+  (void) _v_n_white_noise_0_p;
   double& _v_i(m->_v_._i); // (1068)
   (void) _v_i;
   MOD_resistor const* p = m;
@@ -4728,6 +4783,7 @@ inline void COMMON_resistor::tr_advance_analog(MOD_resistor* m) const
     double& _v_dt(m->_v_._main._dt); // (1068)
     (void) _v_dt;
     double /*?*/ _v_g; // local_var
+(void)_v_g;
       {
         //int, incomplete, $param_given
         /*361, 1*/double f0;
@@ -4831,8 +4887,11 @@ inline void COMMON_resistor::tr_regress_analog(MOD_resistor* m) const
   }else{
   }
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_white_noise_0_p(m->n_(MOD__::n_white_noise_0_p)); // ref 17
+  (void) _v_n_white_noise_0_p;
   double& _v_i(m->_v_._i); // (1068)
   (void) _v_i;
   MOD_resistor const* p = m;
@@ -4848,6 +4907,7 @@ inline void COMMON_resistor::tr_regress_analog(MOD_resistor* m) const
     double& _v_dt(m->_v_._main._dt); // (1068)
     (void) _v_dt;
     double /*?*/ _v_g; // local_var
+(void)_v_g;
       {
         //int, incomplete, $param_given
         /*361, 1*/double f0;
@@ -4969,6 +5029,20 @@ inline void MOD_resistor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_resistor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_resistor::tr_advance()
 {
   COMMON_resistor const* c = prechecked_cast<COMMON_resistor const*>(common());
@@ -5077,7 +5151,7 @@ void MOD_resistor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -5149,7 +5223,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_white_noise_0_p_->set_parameters("_b_white_noise_0_p_", this, _b_white_noise_0_p_->mutable_common(), 0., /*states:*/2, _st_b_white_noise_0_p_.ptr(), 2, nodes); // set
+        _b_white_noise_0_p_->set_parameters("_b_white_noise_0_p_", this, _b_white_noise_0_p_->mutable_common(), 0., /*states:*/2 + 0, _st_b_white_noise_0_p_.ptr(), 2, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_white_noise_0_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -5175,7 +5249,7 @@ void MOD_resistor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -5346,10 +5420,6 @@ public:
 public:
   virtual DISCIPLINE const* discipline()const{return nullptr;};
   COMMON_COMPONENT* clone()const override { untested();unreachable(); return nullptr;}
-  bool operator==(COMMON_COMPONENT const&p)const override {
-    return dynamic_cast<COMMON_VASRC const*>(&p)
-      && EVAL_BM_BASE::operator==(p);
-  }
   double flow_abstol() const{ untested();
     if(!discipline()){ untested();
       return OPT::abstol;
@@ -5375,7 +5445,6 @@ public:
   explicit COMMON_FILT(int i=CC_STATIC) : COMMON_COMPONENT(i) { }
   ~COMMON_FILT() { }
 public:
-  bool operator==(COMMON_COMPONENT const&)const override {untested(); return false;}
   //virtual DISCIPLINE const* discipline()const{untested(); return nullptr;};
   virtual int args(int) const{ untested(); return 0; }
 };
@@ -5430,6 +5499,39 @@ void map_sckt_nodes(CARD_LIST* l, node_t* nodes)
     }
   }
 }
+/*--------------------------------------------------------------------------*/
+class INTERFACE LOGIC_NODE : public LOGIC_NODE_BASE {
+private: // inhibited
+  explicit LOGIC_NODE(const LOGIC_NODE&) : LOGIC_NODE_BASE(){incomplete();unreachable();}
+public: // general use
+  explicit LOGIC_NODE(std::string const& s) : LOGIC_NODE_BASE(s) {}
+  explicit LOGIC_NODE(int i=-1) : LOGIC_NODE_BASE(i) {}
+	   ~LOGIC_NODE() {}
+public:
+  bool just_reached_stable()const;
+};
+/*--------------------------------------------------------------------------*/
+struct node_l : node_t {
+  LOGIC_NODE*       operator->()      { return &data(); }
+  LOGIC_NODE const* operator->()const { return &data(); }
+private:
+  LOGIC_NODE& data() const {
+#if 0
+    if(n_()->m_()==0) {
+      // tmp hack.
+      // think of it as an autoinserted connect module
+      // mimics traditional behaviour but probably wrong.
+      static LOGIC_NODE lg(0);
+      return lg;
+    }else
+#endif
+    {
+      auto n = prechecked_cast<LOGIC_NODE const*>(n_());
+      assert(n);
+      return *const_cast<LOGIC_NODE*>(n);
+    }
+  }
+};
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif
@@ -5489,6 +5591,19 @@ int dprintf(int fd, const char *format, ...)
 /*--------------------------------------------------------------------------*/
 } // namespace
 /*--------------------------------------------------------------------------*/
+inline int simulatorVersion()
+{
+  std::string lv = lib_version();
+  int l = int(lv.size());
+  if(l < 10){ untested();
+    return 0;
+  }else{ itested();
+    return atoi(lv.substr(l-2,l).c_str())
+         + atoi(lv.substr(l-5,l-3).c_str()) * 100
+         + atoi(lv.substr(l-10,l-6).c_str()) * 10000;
+  }
+}
+/*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/
 #endif
 // vim:ts=8:sw=2:noet:
@@ -5528,19 +5643,6 @@ int dprintf(int fd, const char *format, ...)
 #include <e_model.h>
 #include <e_logicval.h>
 #include <cfenv>
-/*--------------------------------------------------------------------------*/
-inline int simulatorVersion()
-{
-  std::string lv = lib_version();
-  int l = int(lv.size());
-  if(l < 10){ untested();
-    return 0;
-  }else{ itested();
-    return atoi(lv.substr(l-2,l).c_str())
-         + atoi(lv.substr(l-5,l-3).c_str()) * 100
-         + atoi(lv.substr(l-10,l-6).c_str()) * 10000;
-  }
-}
 /*--------------------------------------------------------------------------*/
 namespace notstd {
 /*--------------------------------------------------------------------------*/
@@ -6637,8 +6739,8 @@ public:
   operator int()const { return to_bool(); }
   operator double()const { return to_bool(); }
 // private:
-  LOGIC_NODE const* lptr()const {
-    LOGIC_NODE const* ln = prechecked_cast<LOGIC_NODE const*>(_ln.operator->());
+  LOGIC_NODE* lptr()const {
+    LOGIC_NODE* ln = prechecked_cast<LOGIC_NODE*>(_ln.operator->());
     assert(ln);
     return ln;
   }
@@ -6649,6 +6751,8 @@ public:
   }
 
   void accept(CARD* d=nullptr);
+
+  operator node_t&(){return _ln;}
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
@@ -6935,7 +7039,7 @@ public:
 namespace n0{
 class MOD_capacitor;
 class COMMON_capacitor :public COMMON_COMPONENT{
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
   typedef MOD_capacitor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -6948,18 +7052,11 @@ private:
 public:
   explicit COMMON_capacitor(int c=0);
            ~COMMON_capacitor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_capacitor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -7027,7 +7124,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_capacitor : public BASE_SUBCKT {
   typedef MOD_capacitor MOD;
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -7038,6 +7135,7 @@ private: // node list
     n_p = 0, // .. connected to port
     n_n = 1, // .. connected to port
     n_ddt_1_p = 2 /* used: 0 */,
+    _n_matrix_nodes = 3,
     I_b_ddt_1_p_ = 3,
     I_b_p_n = 4,
     _n_total = 5
@@ -7150,6 +7248,7 @@ private: // overrides
   void tr_begin()override;
   void tr_accept()override;
   void q_accept() { _accept = 1; }
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //void    tr_unload();         //BASE_SUBCKT
@@ -7163,7 +7262,7 @@ private: // overrides
   std::string dev_type()const override {return "capacitor";}
   int max_nodes()const override {return 2;}
   int min_nodes()const override {return 0;}
-  int int_nodes()const override    {return 1;}
+  int int_nodes()const override    {return  _n_matrix_nodes - 2;}
   std::string value_name()const override {itested(); return "";}
   bool print_type_in_spice()const override {itested(); return false;}
   std::string port_name(int i)const override;
@@ -7191,8 +7290,9 @@ private: // branch state
 public: // states, _b_ddt_1_p_;
   double _value_b_ddt_1_p_;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_ddt_1_p_;
@@ -7203,8 +7303,9 @@ public: // states, _b_ddt_1_p_;
 public: // states, _b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[2]; // (s)
+    double _s[2 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 2;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 1, 0.);}
   }_st_b_p_n;
@@ -7248,7 +7349,7 @@ COMMON_capacitor::~COMMON_capacitor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_capacitor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -7295,30 +7396,26 @@ int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_capacitor::compare(const COMMON_COMPONENT& x)const
+int COMMON_capacitor::compare(const COMMON& x)const
 {
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_capacitor* p = prechecked_cast<const COMMON_capacitor*>(&x);
+  assert (p);
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_capacitor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  return (p
+  bool eq = (p
     && _p_c == p->_p_c
     && _p___c == p->_p___c
     && _p___ic == p->_p___ic
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -7672,8 +7769,11 @@ inline void COMMON_capacitor::tr_eval_analog(MOD_capacitor* m) const
   auto& d = m;
   trace1("capacitor::tr_eval_analog", d->long_label());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = d;
   (void)p;
   assert(p);
@@ -7720,8 +7820,11 @@ inline void COMMON_capacitor::precalc_analog(MOD_capacitor* m)
 {
 //OUT_ANALOG precalc
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -7770,8 +7873,11 @@ inline void COMMON_capacitor::tr_review_analog(MOD_capacitor* m) const
 {
   trace1("review analog1", m->_time_by.event());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -7791,8 +7897,11 @@ inline void COMMON_capacitor::tr_review_analog(MOD_capacitor* m) const
 inline void COMMON_capacitor::tr_accept_analog(MOD_capacitor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -7812,8 +7921,11 @@ typedef MOD_capacitor::ddouble ddouble;
 inline void COMMON_capacitor::tr_advance_analog(MOD_capacitor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -7837,8 +7949,11 @@ inline void COMMON_capacitor::tr_regress_analog(MOD_capacitor* m) const
   }else{
   }
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_1_p(m->n_(MOD__::n_ddt_1_p)); // ref 9
+  (void) _v_n_ddt_1_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -7913,6 +8028,20 @@ inline void MOD_capacitor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_capacitor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_capacitor::tr_advance()
 {
   COMMON_capacitor const* c = prechecked_cast<COMMON_capacitor const*>(common());
@@ -7996,7 +8125,7 @@ void MOD_capacitor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -8068,7 +8197,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n), node_t(n_p), node_t(n_n)}; // nodes
-        _b_ddt_1_p_->set_parameters("_b_ddt_1_p_", this, _b_ddt_1_p_->mutable_common(), 0., /*states:*/3, _st_b_ddt_1_p_.ptr(), 4, nodes); // set
+        _b_ddt_1_p_->set_parameters("_b_ddt_1_p_", this, _b_ddt_1_p_->mutable_common(), 0., /*states:*/3 + 0, _st_b_ddt_1_p_.ptr(), 4, nodes); // set
         if(auto e = dynamic_cast<ELEMENT*>(_b_ddt_1_p_)){
           e->_loss0 = 0.;
           e->_loss1 = 0.;
@@ -8094,7 +8223,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n)}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2, _st_b_p_n.ptr(), 2, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/2 + 0, _st_b_p_n.ptr(), 2, nodes); // set
       }
     }
 
@@ -8187,7 +8316,7 @@ void MOD_capacitor::map_nodes()
 namespace n1{
 class MOD_capacitor;
 class COMMON_capacitor :public COMMON_COMPONENT{
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
   typedef MOD_capacitor MOD;
   typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;
   typedef ddouble_<2> ddouble;
@@ -8200,18 +8329,11 @@ private:
 public:
   explicit COMMON_capacitor(int c=0);
            ~COMMON_capacitor();
+  int      compare(const COMMON&)const override;
 #if __cplusplus >= 202002L
-  bool     operator==(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) == 0;
-  }
-  bool     operator<(const COMMON_COMPONENT& x)const override {
-    return COMMON_capacitor::operator<=>(x) < 0;
-  }
-  int      operator<=>(const COMMON_COMPONENT&)const;
   bool     has_less()const override {return true;}
 #else
-  int      compare(const COMMON_COMPONENT&)const override;
-  bool     operator==(const COMMON_COMPONENT&)const override;
+  bool     has_less()const override {return false;}
 #endif
   COMMON_COMPONENT* clone()const override {return new COMMON_capacitor(*this);}
   void     set_param_by_index(int, std::string&, int)override;
@@ -8280,7 +8402,7 @@ private: // hrefs
 /*--------------------------------------------------------------------------*/
 class MOD_capacitor : public BASE_SUBCKT {
   typedef MOD_capacitor MOD;
-  typedef COMMON_capacitor COMMON;
+  typedef COMMON_capacitor COM;
 private: // node list
   enum {
     p_p, // 1
@@ -8291,6 +8413,7 @@ private: // node list
     n_p = 0, // .. connected to port
     n_n = 1, // .. connected to port
     n_ddt_2_p = 2 /* used: 1 */,
+    _n_matrix_nodes = 3,
     I_b_ddt_2_p_ = 3,
     I_b_p_n = 4,
     _n_total = 5
@@ -8410,6 +8533,7 @@ private: // overrides
   void tr_begin()override;
   void tr_accept()override;
   void q_accept() { _accept = 1; }
+  void tr_advance_recursive()override;
   void tr_advance()override;
   void tr_regress()override;
   //void    tr_unload();         //BASE_SUBCKT
@@ -8423,7 +8547,7 @@ private: // overrides
   std::string dev_type()const override {return "capacitor";}
   int max_nodes()const override {return 2;}
   int min_nodes()const override {return 0;}
-  int int_nodes()const override    {return 1;}
+  int int_nodes()const override    {return  _n_matrix_nodes - 2;}
   std::string value_name()const override {itested(); return "";}
   bool print_type_in_spice()const override {itested(); return false;}
   std::string port_name(int i)const override;
@@ -8451,8 +8575,9 @@ private: // branch state
 public: // states, _b_ddt_2_p_;
   double _value_b_ddt_2_p_;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_ddt_2_p_;
@@ -8464,8 +8589,9 @@ public: // states, _b_p_n;
   bool _pot_b_p_n;
   double _value_b_p_n;
   struct {
-    double _s[3]; // (s)
+    double _s[3 + 0]; // (s)
     double* ptr() {return _s;}
+    double* args() {return _s + 3;}
     double& operator[](int k) {return _s[k];}
     void clear(){std::fill_n(_s+1, 2, 0.);}
   }_st_b_p_n;
@@ -8511,7 +8637,7 @@ COMMON_capacitor::~COMMON_capacitor()
 }
 /*--------------------------------------------------------------------------*/
 #if __cplusplus >= 202002L
-int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
+int COMMON_capacitor::compare(const COMMON& x) const
 {
   if(this == &x){
     return 0;
@@ -8560,31 +8686,27 @@ int COMMON_capacitor::operator<=>(const COMMON_COMPONENT& x) const
 }
 /*--------------------------------------------------------------------------*/
 #else
-int COMMON_capacitor::compare(const COMMON_COMPONENT& x)const
+int COMMON_capacitor::compare(const COMMON& x)const
 {
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  assert (p);
   if(this == &x){
     return 0;
+  }else if(int c = COMMON_COMPONENT::compare(x)){
+    return c;
   }else{
   }
+  const COMMON_capacitor* p = prechecked_cast<const COMMON_capacitor*>(&x);
+  assert (p);
   if(_v_ == p->_v_){
-    return 0;
   }else{
     return 1;
   }
-}
-/*--------------------------------------------------------------------------*/
-bool COMMON_capacitor::operator==(const COMMON_COMPONENT& x)const
-{
-  const COMMON_capacitor* p = dynamic_cast<const COMMON_capacitor*>(&x);
-  return (p
+  bool eq = (p
     && _p_c == p->_p_c
     && _p_ic == p->_p_ic
     && _p___c == p->_p___c
     && _p___ic == p->_p___ic
-    && !compare(*p)
-    && COMMON_COMPONENT::operator==(x));
+    );
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 #endif
@@ -8965,8 +9087,11 @@ inline void COMMON_capacitor::tr_eval_analog(MOD_capacitor* m) const
   auto& d = m;
   trace1("capacitor::tr_eval_analog", d->long_label());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = d;
   (void)p;
   assert(p);
@@ -9050,8 +9175,11 @@ inline void COMMON_capacitor::precalc_analog(MOD_capacitor* m)
 {
 //OUT_ANALOG precalc
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -9124,8 +9252,11 @@ inline void COMMON_capacitor::tr_review_analog(MOD_capacitor* m) const
 {
   trace1("review analog1", m->_time_by.event());
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -9145,8 +9276,11 @@ inline void COMMON_capacitor::tr_review_analog(MOD_capacitor* m) const
 inline void COMMON_capacitor::tr_accept_analog(MOD_capacitor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -9166,8 +9300,11 @@ typedef MOD_capacitor::ddouble ddouble;
 inline void COMMON_capacitor::tr_advance_analog(MOD_capacitor* m) const
 {
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -9191,8 +9328,11 @@ inline void COMMON_capacitor::tr_regress_analog(MOD_capacitor* m) const
   }else{
   }
   node_t const& _v_n_p(m->n_(MOD__::n_p)); // ref 3
+  (void) _v_n_p;
   node_t const& _v_n_n(m->n_(MOD__::n_n)); // ref 3
+  (void) _v_n_n;
   node_t const& _v_n_ddt_2_p(m->n_(MOD__::n_ddt_2_p)); // ref 9
+  (void) _v_n_ddt_2_p;
   MOD_capacitor const* p = m;
   MOD_capacitor* d = m;
   (void)p;
@@ -9267,6 +9407,20 @@ inline void MOD_capacitor::dc_advance()
   }
 }
 /*--------------------------------------------------------------------------*/
+inline void MOD_capacitor::tr_advance_recursive()
+{
+  if (tr_needs_advance()) {
+    tr_advance();
+    for (int ii=0; ii<net_nodes(); ++ii) {
+      assert(n_(ii));
+      if(n_(ii).is_output()){
+        n_(ii)->tr_advance_recursive();
+      }else{
+      }
+    }
+  }else{
+  }
+}
 inline void MOD_capacitor::tr_advance()
 {
   COMMON_capacitor const* c = prechecked_cast<COMMON_capacitor const*>(common());
@@ -9350,7 +9504,7 @@ void MOD_capacitor::precalc_first()
   assert(c);
   auto cc = c->clone();
   if(subckt()){
-    attach_common(nullptr);
+    attach_common((COMMON*)nullptr);
     attach_common(cc);
     subckt()->precalc_first();
   }else{
@@ -9422,7 +9576,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_ddt_2_p), gnd, node_t(n_p), node_t(n_n)}; // nodes
-        _b_ddt_2_p_->set_parameters("_b_ddt_2_p_", this, _b_ddt_2_p_->mutable_common(), 0., /*states:*/3, _st_b_ddt_2_p_.ptr(), 4, nodes); // set
+        _b_ddt_2_p_->set_parameters("_b_ddt_2_p_", this, _b_ddt_2_p_->mutable_common(), 0., /*states:*/3 + 0, _st_b_ddt_2_p_.ptr(), 4, nodes); // set
       }
     }
   // branch (p, n)
@@ -9443,7 +9597,7 @@ void MOD_capacitor::expand()
     }
       {
         node_t nodes[] = {node_t(n_p), node_t(n_n), node_t(n_ddt_2_p), gnd}; // nodes
-        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/3, _st_b_p_n.ptr(), 4, nodes); // set
+        _b_p_n->set_parameters("_b_p_n", this, &_C_V_electrical, 0., /*states:*/3 + 0, _st_b_p_n.ptr(), 4, nodes); // set
       }
     }
 

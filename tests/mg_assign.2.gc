@@ -6,6 +6,8 @@ load logic
 
 verilog
 
+`timescale 1p/10p
+
 `modelgen test_assign_2
 module clock(out, en);
   output out;
@@ -31,6 +33,6 @@ vpulse #(.val0(0), .val1(5)) en1(en, \0 );
 print op v(nodes) l(nodes)
 op
 
-print tran l(nodes) v(en)
+print tran l(nodes) v(en) unit(c1.*)
 tran 2n
 status notime

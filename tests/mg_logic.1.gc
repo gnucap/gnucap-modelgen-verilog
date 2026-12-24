@@ -2,6 +2,7 @@ attach ./modelgen_2.so
 load vams/vpulse.so
 
 verilog
+`timescale 1p/1p
 
 `modelgen test_logic_1
 module clock(out, en);
@@ -90,5 +91,5 @@ V1 inp gnd pwl 0 0.45 120e-9 .75
 .print op v(vdd) v(inp) v(inn) v(clk) v(outp) v(outn)
 .op
 
-.print tran v(inp) v(inn) l(clk) v(outp) v(outn) iter(0) control(0)
+.print tran v(inp) v(inn) l(clk) v(outp) v(outn) unit(c1.*) iter(0) control(0)
 .tran 120n

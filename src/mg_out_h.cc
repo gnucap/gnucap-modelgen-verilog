@@ -323,7 +323,7 @@ static void make_common(std::ostream& o, const Module& m)
   // }
   o << "class MOD_" << m.identifier() << ";\n";
   o << "class " << class_name << " :public " << base_class_name << "{\n";
-  o__ "typedef " << common_name << " COMMON;\n";
+  o__ "typedef " << common_name << " COM;\n";
   o__ "typedef MOD_" << m.identifier() << " MOD;\n";
   o__ "typedef enum { m_TR_ADVANCE, m_TR_ACCEPT, m_PRECALC, m_TR_REVIEW }eval_t;\n";
   if(m.has_submodule()) {
@@ -337,18 +337,11 @@ static void make_common(std::ostream& o, const Module& m)
   o << "public:\n";
   o__ "explicit " << class_name << "(int c=0);\n";
   o__ "         ~" << class_name << "();\n";
+  o__ "int      compare(const COMMON&)const override;\n";
   o << "#if __cplusplus >= 202002L\n";
-  o__ "bool     operator==(const COMMON_COMPONENT& x)const override {\n";
-  o____ "return " << class_name << "::operator<=>(x) == 0;\n";
-  o__ "}\n";
-  o__ "bool     operator<(const COMMON_COMPONENT& x)const override {\n";
-  o____ "return " << class_name << "::operator<=>(x) < 0;\n";
-  o__ "}\n";
-  o__ "int      operator<=>(const COMMON_COMPONENT&)const;\n";
   o__ "bool     has_less()const override {return true;}\n";
   o << "#else\n";
-  o__ "int      compare(const COMMON_COMPONENT&)const override;\n";
-  o__ "bool     operator==(const COMMON_COMPONENT&)const override;\n";
+  o__ "bool     has_less()const override {return false;}\n";
   o << "#endif\n";
   o__ "COMMON_COMPONENT* clone()const override {return new "<<class_name<<"(*this);}\n";
   o__ "void     set_param_by_index(int, std::string&, int)override;\n";
@@ -596,6 +589,7 @@ static void make_node_decl(std::ostream& o, const Module& m)
       ++n;
     }
   }
+  o____ "_n_matrix_nodes = " << n << ",\n";
   n = make_current_node_decl(o, m, n);
   o____ "_n_total = " << n << "\n";
   o__ "};\n";
@@ -694,7 +688,7 @@ static void make_module(std::ostream& o, const Module& m)
   std::string precalc_name = "PRECALC_" + m.identifier().to_string();
   o << "class " << class_name << " : public " << base_name << " {\n";
   o__ "typedef " << class_name << " MOD;\n";
-  o__ "typedef " << common_name << " COMMON;\n";
+  o__ "typedef " << common_name << " COM;\n";
   o << "private: // node list\n";
   make_node_decl(o, m);
   o << "private:\n";
@@ -825,6 +819,7 @@ static void make_module(std::ostream& o, const Module& m)
     o__ "}\n";
   }else{
   }
+  o__ "void tr_advance_recursive()override;\n";
   if(m.has_tr_advance()){
     o__ "void tr_advance()override;\n";
     o__ "void tr_regress()override;\n";
@@ -865,7 +860,7 @@ static void make_module(std::ostream& o, const Module& m)
  // o__ "int net_nodes()const override {return "<< m.circuit()->ports().size() <<";}\n";
   o__ "int min_nodes()const override {return 0;}\n";
   o__ "int int_nodes()const override    {return "
-      << m.circuit()->nodes().size() - m.circuit()->ports().size() << ";}\n";
+      << " _n_matrix_nodes - " << m.circuit()->ports().size() << ";}\n";
   o__ "std::string value_name()const override {itested(); return \"\";}\n";
   o__ "bool print_type_in_spice()const override {itested(); return false;}\n";
   o__ "std::string port_name(int i)const override;\n";
@@ -955,11 +950,11 @@ static void make_elt_eval(std::ostream& o, const Element_2& p)
   o__ "explicit " << class_name << "(int c=0) : " << base_class_name << "(c) {}\n";
   o__ "         ~" << class_name << "() {}\n";
   o << "private:\n";
-  o__ "bool    operator==(const COMMON_COMPONENT& x)const override {\n";
-  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
-  o____ "bool rv = p && " << base_class_name << "::operator==(x);\n";
-  o____ "return rv;\n";
-  o__ "}\n";
+//  o__ "int compare(const COMMON& x)const override {\n";
+//  o____ class_name << " const* p = dynamic_cast<const " << class_name << "*>(&x);\n";
+//  o____ "bool rv = p && !" << base_class_name << "::compare(x);\n";
+//  o____ "return !rv;\n";
+//  o__ "}\n";
   o__ "virtual LOGICVAL logic_eval(node_l const*, int)const override;\n";
   o__ "std::string name()const override {itested();return \"" << id << "\";}\n";
   o__ "std::string port_name(int i)const override {\n";

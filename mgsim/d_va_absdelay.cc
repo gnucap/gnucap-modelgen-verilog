@@ -59,7 +59,7 @@ public:
      _maxdelay(x._maxdelay) {}
   COMMON_ABSDELAY* clone()const override {return new COMMON_ABSDELAY(*this);}
 
-  bool operator==(const COMMON_COMPONENT& x)const override;
+  int compare(const COMMON& x)const override;
   void set_param_by_index(int I, std::string& Value, int Offset)override;
   int set_param_by_name(std::string Name, std::string Value)override;
   void precalc_last(const PARAM_LIST* par_scope)override;
@@ -83,7 +83,7 @@ public:
    , _rise(x._rise), _fall(x._fall) {}
   COMMON_TRANSITION* clone()const override {return new COMMON_TRANSITION(*this);}
 
-  bool operator==(const COMMON_COMPONENT& x)const override;
+  int compare(const COMMON& x)const override;
   void set_param_by_index(int I, std::string& Value, int Offset)override;
   int set_param_by_name(std::string Name, std::string Value)override;
   void precalc_last(const PARAM_LIST* par_scope)override;
@@ -213,13 +213,14 @@ void COMMON_ABSDELAY::precalc_last(const PARAM_LIST* par_scope)
   e_val(&_delay, 1. , par_scope);
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_ABSDELAY::operator==(const COMMON_COMPONENT& x)const
+int COMMON_ABSDELAY::compare(COMMON const& x)const
 {
   const COMMON_ABSDELAY* p = dynamic_cast<const COMMON_ABSDELAY*>(&x);
-  return (p
+  bool eq = (p
     && _maxdelay == p->_maxdelay
     && _delay == p->_delay
-    && COMMON_COMPONENT::operator==(x));
+    && !COMMON_COMPONENT::compare(x));
+  return !eq;
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_ABSDELAY::set_param_by_name(std::string Name, std::string Value)
@@ -840,14 +841,25 @@ void COMMON_TRANSITION::tr_advance(COMPONENT* c) const
   }
 }
 /*--------------------------------------------------------------------------*/
-bool COMMON_TRANSITION::operator==(const COMMON_COMPONENT& x)const
+int COMMON_TRANSITION::compare(const COMMON& x)const
 {
-  const COMMON_TRANSITION* p = dynamic_cast<const COMMON_TRANSITION*>(&x);
-  return (p
-    && _delay == p->_delay // COMMON_DELAY?
-    && _rise == p->_rise
-    && _fall == p->_fall
-    && COMMON_COMPONENT::operator==(x));
+  int c;
+  if((c = COMMON_COMPONENT::compare(x))) {
+    return c;
+  }else{
+  }
+
+  auto p = prechecked_cast<const COMMON_TRANSITION*>(&x);
+  assert(p);
+  if((c = _delay.compare(p->_delay))) { // COMMON_DELAY?
+    return c;
+  }else if((c = _rise.compare(p->_rise))) {
+    return c;
+  }else if((c = _fall.compare(p->_fall))) {
+    return c;
+  }else{
+    return 0;
+  }
 }
 /*--------------------------------------------------------------------------*/
 int COMMON_TRANSITION::set_param_by_name(std::string Name, std::string Value)

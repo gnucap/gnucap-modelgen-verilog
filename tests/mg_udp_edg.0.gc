@@ -1,0 +1,45 @@
+load ./modelgen_2.so
+load vams/vpulse.so
+`timescale 1p / 1p
+
+`modelgen test_udp_edg0
+discipline ldisc;
+  domain discrete;
+enddiscipline;
+module rise(out, in);
+  ldisc in;
+  ldisc out;
+  parameter integer delay=17;
+  input in;
+  output out;
+  inv #(.delay(delay)) i1(p1, in);
+  myand #(.delay(17)) i2(out, p1, in);
+endmodule
+primitive myand (y, a, b);
+  output out;
+  input in0;
+  input in1;
+  table
+   0 0: 0;
+   1 0: 0;
+   0 1: 0;
+   1 1: 1;
+  endtable
+endprimitive;
+`endmodelgen
+
+list
+
+!make test_udp_edg0.so >/dev/null
+attach ./test_udp_edg0.so
+
+verilog
+.model cn_logic logic delay=1p vmax=3
+
+ground gnd;
+vpulse #(.val0(0), .val1(3), .width(1n), .td(1n)) v1(pulse, gnd);
+c_a_d #(.model("cn_logic")) p(pulse, pulse);
+rise r1(edg, pulse);
+
+print tran v(pulse) l(pulse) l(edg) v(edg)
+tran 10n

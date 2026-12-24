@@ -5,6 +5,7 @@ TARGET = \
   c_connect.so \
   c_discipline.so \
   c_param.so \
+  c_timescale.so \
   d_connect.so \
   d_ltra.so \
   d_udp.so \
@@ -16,11 +17,13 @@ TARGET = \
   d_va_laplace.so \
   d_va_noise.so \
   d_va_slew.so \
+  d_va_vcd.so \
   d_va_zi.so \
   d_vaflow.so \
   d_vapot_br.so \
   d_vapot.so \
   d_vasw.so \
+  e_logicnode__.so \
   lang_verilog.so \
   lang_spice.so \
   v_instance.so \

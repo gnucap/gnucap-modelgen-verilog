@@ -372,8 +372,16 @@ public:
   }
   void new_literal(std::ostream& o, Token_CONSTANT const& c);
   void new_rhs(Token_NODE const* v){
-    new_ref("_v_n_" + v->code_name() + "/*logic node*/");
-    // new_ref("va::LNR(d->n_(MOD::n_" + v->code_name() + "))");
+    bool disc = false;
+    if(auto node = dynamic_cast<Node const*>(v->item())){
+      disc = node->is_discrete();
+    }else{ untested();
+    }
+    if(disc) {
+      new_ref("_v_n_" + v->code_name() + "/*LNR*/");
+    }else{
+      new_ref("d->n_(MOD::n_" + v->code_name() + ")");
+    }
   }
   void new_rhs(Token_VAR_REF const* v){
     // TODO: linear?
@@ -771,7 +779,7 @@ std::string OUT_EXPRESSION::make_cc_expression_(std::ostream& o, Expression cons
     }else if(auto F = dynamic_cast<const Token_CALL*>(*i)) {
       make_cc_call(o, F);
     }else if (auto ff=dynamic_cast<const Token_FUNCTION*>(*i)) {
-      vars().new_ref("&COMMON::" + ff->code_name());
+      vars().new_ref("&COM::" + ff->code_name());
 #if 0
     }else if (auto pl=dynamic_cast<const Token_PARLIST_*>(*i)) { untested();
       if(auto se = dynamic_cast<Expression const*>(pl->args())){ untested();

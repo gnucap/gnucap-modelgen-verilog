@@ -1,4 +1,4 @@
-parameter v=0
+parameter v=0;
 test_current0 #() dut (\1 , \0 );
 resistor #(1) r1 (\1 , \0 );
 #           i(r1)      iA(dut)    iB(dut)    v(1)       i(dut._nb_B) i(dut._nb_A)

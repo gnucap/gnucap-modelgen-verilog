@@ -110,16 +110,16 @@ public:
       }
       trace1("paramset", name);
     }
-    while (cmd >> "primitive"){ untested();
+    while (cmd >> "primitive"){
       module_content += cmd.fullstring();
-      for (;;) { untested();
+      for (;;) {
 	cmd.get_line("verilog-primitive>");
 
 	module_content += cmd.fullstring();
-	if (cmd >> "endprimitive ") { untested();
+	if (cmd >> "endprimitive ") {
 	  cmd.get_line("verilog>");
 	  break;
-	}else{ untested();
+	}else{
 	}
       }
     }

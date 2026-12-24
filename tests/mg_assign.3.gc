@@ -6,6 +6,8 @@ load logic
 
 verilog
 
+`timescale 1p/10p
+
 `modelgen test_assign_3
 module clock(out, en);
   output out;

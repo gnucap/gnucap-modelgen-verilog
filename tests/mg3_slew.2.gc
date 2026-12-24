@@ -24,6 +24,6 @@ test_slw2 #() dut(\2 ,\1 );
 spice
 
 Vin 1 0 sin f=1 a=.2 delay={-.1} samples=13
-.print tran v(nodes)
-.status notime
+.print tran v(nodes) control(0) iter(0)
 .tran 1
+.status notime

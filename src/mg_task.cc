@@ -31,42 +31,6 @@
 /*--------------------------------------------------------------------------*/
 namespace{
 /*--------------------------------------------------------------------------*/
-class FINISH_TASK : public MGVAMS_TASK {
-public:
-  explicit FINISH_TASK() : MGVAMS_TASK(){
-    set_label("t_finish");
-  }
-private:
-  std::string eval(CS& cmd, const PARAM_LIST*)const override{ untested();
-    return "$finish" + cmd.fullstring();
-  }
-  MGVAMS_TASK* clone()const override{ untested();
-    return new FINISH_TASK(*this);
-  }
-  Token* new_token(Module& m, size_t na)const override{
-    m.install(this);
-    m.set_tr_advance();
-    Token_CALL* t = new Token_CALL("$finish", this);
-    t->set_num_args(na); // still needed?
-    return t;
-  }
-  void make_cc_dev(std::ostream& o)const override {
-    o__ "void t_finish(int n=1){\n";
-    o____ "(void)n;\n";
-    o____ "throw Exception(\"finish\");\n";
-    o__ "}\n";
-    o__ "void t_finish(double x){return t_finish(int(x));}\n";
-    o__ "void t_finish__precalc(int n=1){\n";
-    o____ "(void)n;\n";
-    o__ "}\n";
-    o__ "void t_finish__precalc(double x){return t_finish(int(x));}\n";
-  }
-  std::string code_name()const override{
-    return label();
-  }
-} finish;
-DISPATCHER<FUNCTION>::INSTALL d_finish(&function_dispatcher, "$finish", &finish);
-/*--------------------------------------------------------------------------*/
 }
 /*--------------------------------------------------------------------------*/
 /*--------------------------------------------------------------------------*/

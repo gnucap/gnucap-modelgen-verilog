@@ -44,18 +44,18 @@ public:
   }
   std::string name()const override {return "white_noise";}
   std::string noise_id()const {return _name;}
-  bool operator==(const COMMON_COMPONENT& x)const override
-  {
+  int compare(const COMMON& x)const override {
     const COMMON_NOISE* p = dynamic_cast<const COMMON_NOISE*>(&x);
     bool rv = p
       && _value == p->_value
       && _name == p->noise_id()
-      && COMMON_COMPONENT::operator==(x);
+      && !COMMON_COMPONENT::compare(x);
     if (rv) {
     }else{
     }
-    return rv;
+    return !rv;
   }
+  bool has_less()const override {return false;}
 
   int param_count()const override {
     return 2 + COMMON_COMPONENT::param_count();
@@ -241,15 +241,15 @@ protected:
 public:
   COMMON_FLICK(int c) : COMMON_NOISE(c) {}
   COMMON_NOISE* clone()const override {return new COMMON_FLICK(*this);}
-  bool operator==(const COMMON_COMPONENT& x)const override {
+  int compare(const COMMON& x)const override {
     const COMMON_FLICK* p = dynamic_cast<const COMMON_FLICK*>(&x);
     bool rv = p
       && _e == p->_e
-      && COMMON_NOISE::operator==(x);
+      && !COMMON_NOISE::compare(x);
     if (rv) {
     }else{
     }
-    return rv;
+    return !rv;
   }
   std::string name()const override {return "flicker_noise";}
   int param_count()const override {
@@ -433,7 +433,7 @@ double COMMON_NOISE::do_noise(ELEMENT const* e, std::string const& what)const
 /*--------------------------------------------------------------------------*/
 void set_sens_port(const node_t& n1, const node_t& n2)
 {
-  size_t noise_size = CKT_BASE::_sim->_total_nodes+1;
+  size_t noise_size = CKT_BASE::_sim->matrix_nodes();
   assert(CKT_BASE::_sim->_noise);
   std::fill_n(CKT_BASE::_sim->_noise, noise_size, 0.);
 

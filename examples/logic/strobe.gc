@@ -5,16 +5,16 @@ verilog
 
 `include logic
 
-module dd(edg, apulse);
+module dd(edg, pulse);
 	ground gnd;
    logic pulse;
-	vpulse #(.val0(0), .val1(3), .rise(1p), .fall(1p), .width(1n), .td(1n)) v1(apulse, gnd);
+	vpulse #(.val0(0), .val1(3), .rise(1p), .fall(1p), .width(1n), .td(1n)) v1(pulse, gnd);
    nand #(.delay(17)) i1(.out(p1), .in1(pulse));
 	rise r1(edg, pulse, p1);
-	c_a_d #(.model("logic")) dd(.out(pulse), .in(apulse))
+	c_a_d #(.model("cn_logic")) dd(.out(pulse), .in(pulse))
 endmodule
 
-dd d1(edg, apulse);
+dd d1(edg, pulse);
 
-print tran l(edg) v(edg) v(apulse) iter(0)
+print tran l(edg) v(edg) l(pulse) v(pulse) iter(0)
 tran 100n

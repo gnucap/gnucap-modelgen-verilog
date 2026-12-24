@@ -3,6 +3,8 @@ load vams/vpulse.so
 
 verilog
 
+`timescale 1ps/1ps
+
 `modelgen test_logic_2
 module clock(out, en);
   output out;

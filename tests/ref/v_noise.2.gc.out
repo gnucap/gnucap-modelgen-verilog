@@ -34,6 +34,7 @@ meas_noise #(.name("thermal")) noise1 (.p(\1 ));
 meas_noise #(.name("thermal")) noise2 (.p(\2 ));
 meas_noise #(.name("thermal")) noise3 (.p(\3 ));
 meas_noise #(.name("thermal")) noise4 (.p(\4 ));
+probe ac npwr(noise*) x(m.r1.*) x(m.r0.*);
 #          
  27.       
 #Freq       npwr(noise1) npwr(noise2) npwr(noise3) npwr(noise4) x(m.r1._b_p_n) x(m.r1._b_white_noise_0_p_)

@@ -165,10 +165,10 @@ protected: // override virtual
   void expand_last()override;
   void expand_current_port(int i, std::string const&);
 
-  void set_port_by_index(int i, /*const*/ std::string& s) override {
+  void set_port_by_index(int i, /*const*/ std::string& s) override { untested();
     if(i>=0){ untested();
       ELEMENT::set_port_by_index(i, s);
-    }else{
+    }else{ untested();
       incomplete();
       // obsolete_set_current_port_by_index(-i-1, s);
     }
@@ -482,16 +482,26 @@ bool DEV_DDT::do_tr()
 
     // current port input
     for (; int(i)<=_n_ports; ++i) {
-      int k = int(i)-int(_n_ports - _input.size() + 1);
+      int k = i - int(_n_ports - _input.size() + 1);
       if(_input[k]->has_iv_probe()){
 	q = true;
 	continue;
       }else if(_input[k]->has_inode()){
-	// incomplete();
+	assert(n_(2*i-1).is_grounded());
+      }
+      if(_input[k]->_loss0){
+      }else{ untested();
+      }
+      if(_input[k]->_m0.c1){ untested();
+      }else{
       }
       // _m0.c0 += _y[0].f1 * _input->_m0.c0;
       // _m0.c1  = _y[0].f1 * (_input->_loss0 + _input->_m0.c1);
-      double scale = _input[k]->_loss0 + _input[k]->_m0.c1 ;
+//      double scale = _input[k]->_loss0 + _input[k]->_m0.c1 ;
+      double scale = 1 + _input[k]->_m0.c1 ;
+      if(_input[k]->_m0.c0){
+      }else{
+      }
       if(_input[k]->_m0.c1){ untested();
       }else{
       }
@@ -501,7 +511,8 @@ bool DEV_DDT::do_tr()
 
      // _vi0[i] = tr_c_to_g(scale*_vy0[i], _vi0[i]);
       if(_loss0){
-	_vi0[i] = -_loss0 * scale * tr_c_to_g(_vy0[i], _vi0[i]);
+	// BUG. negative??
+	_vi0[i] = - scale * tr_c_to_g(_vy0[i], _vi0[i]);
       }else{ untested();
 	_vi0[i] = scale * tr_c_to_g(_vy0[i], _vi0[i]);
       }

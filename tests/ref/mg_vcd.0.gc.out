@@ -1,0 +1,45 @@
+#Time       l(n)       l(p)      
+ 0.         0.         3.        
+ 1.E-9      0.         3.        
+ 1.001E-9   0.         2.        
+ 201.E-9    1.         1.        
+ 202.E-9    3.         1.        
+ 401.E-9    2.         2.        
+ 402.E-9    0.         2.        
+ 601.E-9    1.         1.        
+ 602.E-9    3.         1.        
+ 801.E-9    2.         2.        
+ 802.E-9    0.         2.        
+ 1.E-6      0.         2.        
+Gnucap   System status
+iterations: op=0, dc=0, tran=35, fourier=0, total=47
+transient timesteps: accepted=12, rejected=0, total=12
+nodes: user=0, subckt=0, model=0, total=0
+dctran density=0.0%, ac density=0.0%
+$timescale 1 ps $end
+$scope module t.t1 $end
+$var wire 1 ! p $end
+$var wire 1 " n $end
+$upscope $end
+$enddefinitions $end
+$dumpvars
+1!
+0"
+$end
+#201
+0!
+#202
+1"
+#401
+1!
+#402
+0"
+#601
+0!
+#602
+1"
+#801
+1!
+#802
+0"
+

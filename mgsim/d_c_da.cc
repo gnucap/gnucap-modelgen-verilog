@@ -24,9 +24,9 @@
  */
 //testing=none
 #include "globals.h"
-#include "e_logicnode.h"
+#include "e_logicnode__.h"
 #include "e_logicmod.h"
-#include "e_logic.h"
+#include "e_logic__.h"
 #include "u_xprobe.h"
 #include "e_elemnt.h"
 /*--------------------------------------------------------------------------*/
@@ -123,10 +123,14 @@ DEV_D_A::DEV_D_A(const DEV_D_A& p)
     assert(_nodes[ii] == p._nodes[ii]);
   }
   ++_count;
+
+  trace1("DEV_A_D::DEV_A_D", common()->modelname());
+  assert(common()->modelname() == p.common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_D_A::expand()
 {
+  trace1("DEV_D_A::expand0", common()->modelname());
   ELEMENT::expand();
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
@@ -139,6 +143,7 @@ void DEV_D_A::expand()
     throw Exception_Model_Type_Mismatch(long_label(), c->modelname(), "logic family (LOGIC)");
   }else{
   }
+  trace1("DEV_D_A::expand1", common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_D_A::dc_advance()
@@ -430,16 +435,17 @@ void DEV_D_A::tr_accept()
 /*--------------------------------------------------------------------------*/
 int DEV_D_A::_count = -1;
 /*--------------------------------------------------------------------------*/
+#define COMMON_LOGIC COMMON_LOGIC_
 class LOGIC_NONE : public COMMON_LOGIC {
 private:
   explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){++_count;}
   COMMON_COMPONENT* clone()const override {return new LOGIC_NONE(*this);}
 public:
   explicit LOGIC_NONE(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l*, int)const override {untested();
+  LOGICVAL logic_eval(const node_l*, int)const override {
     return lvUNKNOWN;
   }
-  std::string name()const override	  {untested();return "error";}
+  std::string name()const override	  {return "error";}
 };
 /*--------------------------------------------------------------------------*/
 LOGIC_NONE c_buf(CC_STATIC);

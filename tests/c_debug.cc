@@ -46,11 +46,11 @@ public:
 
     CKT_BASE::_sim->init(&CARD_LIST::card_list);
 
-    o << "have " << _sim->_total_nodes 
+    o << "have " << _sim->matrix_nodes() - 1
       << " nodes. model: " << _sim->_model_nodes 
       << " sckt: " << _sim->_subckt_nodes
       << "\n";
-    for(int k=0; k<=_sim->_total_nodes; ++k){
+    for(int k=0; k < _sim->matrix_nodes(); ++k){
       trace2( "CMD_NL::do_it", k, _sim->_nm[k]);
     }
     o << "\n";
@@ -76,8 +76,9 @@ void CMD_NL::print( OMSTREAM o, const CARD_LIST* scope)
 	print(o, c->subckt());
 	_indent -= 2;
       }
-    }else{
+    }else if(d->long_label().size()){
       o << "\n";
+    }else{
     }
   }
 }

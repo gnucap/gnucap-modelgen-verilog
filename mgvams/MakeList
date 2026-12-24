@@ -11,6 +11,7 @@ TARGET = \
   mg_filt_xdt.so \
   mg_filt_noise.so \
   mg_filt_absdelay.so \
+  mg_filt_slew.so \
   mg_filt_transition.so \
   mg_func_analysis.so \
   mg_func_driver.so \
@@ -19,8 +20,10 @@ TARGET = \
   mg_func_port.so \
   mg_func_simparam.so \
   mg_func_simparam_str.so \
-  mg_task_random.so \
   mg_func_sys.so \
+  mg_task_dump.so \
+  mg_task_finish.so \
+  mg_task_random.so \
   mg_task_write.so
 
 NOTYET_TARGET = \

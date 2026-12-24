@@ -1,6 +1,6 @@
 capacitor #(.c(1)) c1(0 out0)
                       ^ ? invalid identifier
-parameter T = {3.141592 / 4.}
+parameter T = {3.141592 / 4.};
 // H(z) = 1/z
 va_zi_nd #(.d0(1.),.n0(0.),.n1(.707),.T(T),.tau(T*.1)) b (\0 , out1, in, \0 );
 va_zi_nd #(.d0(1.),.n0(0.),.n2(.707),.T(T*.5),.tau(T*.1)) b (\0 , out2, in, \0 );

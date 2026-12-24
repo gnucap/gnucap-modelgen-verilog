@@ -2,7 +2,7 @@ NEWS for modelgen-verilog.
 
 This file summarizes new features and important changes between snapshots.
 
-2026****-dev
+20261224-dev
 ============
 - conditionals, loops in digital blocks
 - initial blocks
@@ -12,7 +12,10 @@ This file summarizes new features and important changes between snapshots.
 - fix format-security warnings (#23)
 - fix timing bug in $bound_step
 - fix dt_estimate in switch branch
-- ..
+- implement "ac" behaviour in slew
+- support "multiplicity" in output variables
+- $dumpfile, $dumpvars (no hierarchy)
+- `timescale
 
 20260729-dev
 ============

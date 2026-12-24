@@ -2,8 +2,8 @@ test_vmul0 #() d1 (\2 , \0 , a, b);
 resistor #(.r(1)) r1 (\2 , \0 );
 vsource #(.dc(va)) v1 (a, \0 );
 vsource #(.dc(vb)) v2 (b, \0 );
-parameter va=1
-parameter vb=1
+parameter va=1;
+parameter vb=1;
 #           v(2)       v(a)       v(b)       iter(0)   
  0.         0.         0.         0.         3.        
  0.5        0.         0.5        0.         4.        

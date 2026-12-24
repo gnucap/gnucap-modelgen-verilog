@@ -1,5 +1,5 @@
 test_deriv2 #() dut (\1 , \2 );
-parameter v=0
+parameter v=0;
 // vsource #(.dc(v)) v1(\2 ,\0 );
 resistor #(.r(100 )) r1 (\1 , \0 );
 gain=-70.6753580837329

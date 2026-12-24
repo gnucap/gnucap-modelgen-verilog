@@ -29,9 +29,9 @@
 #include "globals.h"
 #include "e_subckt.h"
 #include "u_xprobe.h"
-#include "e_logic.h"
+#include "e_logic__.h"
 #include "e_elemnt.h"
-#include "e_logicnode.h"
+#include "e_logicnode__.h"
 /*--------------------------------------------------------------------------*/
 namespace {
 /*--------------------------------------------------------------------------*/
@@ -131,15 +131,16 @@ public:
 		      int node_count, const node_t nodes[])override;
 };
 /*--------------------------------------------------------------------------*/
+#define COMMON_LOGIC COMMON_LOGIC_ // use the overlay
 class LOGIC_AND : public COMMON_LOGIC {
 private:
   explicit LOGIC_AND(const LOGIC_AND& p) :COMMON_LOGIC(p){++_count;}
   COMMON_COMPONENT* clone()const override{return new LOGIC_AND(*this);}
 public:
   explicit LOGIC_AND(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l* n,  int incount)const override {
+  LOGICVAL logic_eval(const node_l* n,  int incount)const override { untested();
     LOGICVAL out(n[0]->lv());
-    for (int ii=1; ii<incount; ++ii) {
+    for (int ii=1; ii<incount; ++ii) { untested();
       out &= n[ii]->lv();
     }
     return out;
@@ -169,9 +170,9 @@ private:
   COMMON_COMPONENT* clone()const override {itested(); return new LOGIC_OR(*this);}
 public:
   explicit LOGIC_OR(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l* n, int incount)const override{
+  LOGICVAL logic_eval(const node_l* n, int incount)const override{ untested();
     LOGICVAL out(n[0]->lv());
-    for (int ii=1; ii<incount; ++ii) {
+    for (int ii=1; ii<incount; ++ii) { untested();
       out |= n[ii]->lv();
     }
     return out;
@@ -181,18 +182,18 @@ public:
 /*--------------------------------------------------------------------------*/
 class LOGIC_NOR : public COMMON_LOGIC {
 private:
-  explicit LOGIC_NOR(const LOGIC_NOR& p) :COMMON_LOGIC(p) {++_count;}
-  COMMON_COMPONENT* clone()const override {return new LOGIC_NOR(*this);}
+  explicit LOGIC_NOR(const LOGIC_NOR& p) :COMMON_LOGIC(p) { untested();++_count;}
+  COMMON_COMPONENT* clone()const override { untested();return new LOGIC_NOR(*this);}
 public:
   explicit LOGIC_NOR(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l* n, int incount)const override {
+  LOGICVAL logic_eval(const node_l* n, int incount)const override { untested();
     LOGICVAL out(n[0]->lv());
-    for (int ii=1; ii<incount; ++ii) {
+    for (int ii=1; ii<incount; ++ii) { untested();
       out |= n[ii]->lv();
     }
     return ~out;
   }
-  std::string name()const override	  {return "nor";}
+  std::string name()const override	  { untested();return "nor";}
 };
 /*--------------------------------------------------------------------------*/
 class LOGIC_XOR : public COMMON_LOGIC {
@@ -262,6 +263,7 @@ DEV_LOGIC::DEV_LOGIC(COMMON_COMPONENT* c)
 {
   ++_count;
 }
+#undef COMMON_LOGIC
 /*--------------------------------------------------------------------------*/
 DEV_LOGIC::DEV_LOGIC(const DEV_LOGIC& p)
   :ELEMENT(p),
@@ -313,14 +315,14 @@ void DEV_LOGIC::set_parameters(const std::string& Label, CARD *Owner,
   }
   if(num_states == 1){
     _delay = States;
-  }else{
+  }else{ untested();
   }
 }
 /*--------------------------------------------------------------------------*/
 void DEV_LOGIC::precalc_last()
 {
   ELEMENT::precalc_last();
-  if (subckt()) {
+  if (subckt()) { untested();
     subckt()->precalc_last();
   }else{
   }
@@ -329,28 +331,28 @@ void DEV_LOGIC::precalc_last()
 void DEV_LOGIC::expand_first()
 {
   ELEMENT::expand_first();
-  attach_model();
+  // attach_model();
 
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
 
+#if 0
   const MODEL_LOGIC* m = dynamic_cast<const MODEL_LOGIC*>(c->model());
   if (!m) { untested();
     throw Exception_Model_Type_Mismatch(long_label(), c->modelname(), "logic family (LOGIC)");
-  }else{
+  }else{ untested();
   }
 
-#if 0
   std::string subckt_name(c->modelname()+c->name()+to_string(net_nodes()-BEGIN_IN));
-  try {
+  try { untested();
     const CARD* model = find_looking_out(subckt_name);
     
-    if(auto ms = dynamic_cast<const MODEL_SUBCKT*>(model)) {
+    if(auto ms = dynamic_cast<const MODEL_SUBCKT*>(model)) { untested();
       auto s = prechecked_cast<const BASE_SUBCKT*>(ms->component_proto());
       assert(s);
       _gatemode = OPT::mode;
       renew_subckt(s, nullptr/*&(c->_params)*/);
-    }else if(auto sss = dynamic_cast<const BASE_SUBCKT*>(model)) {
+    }else if(auto sss = dynamic_cast<const BASE_SUBCKT*>(model)) { untested();
       // reachable from spice
       _gatemode = OPT::mode;
       renew_subckt(sss, nullptr/*&(c->_params)*/);
@@ -358,7 +360,7 @@ void DEV_LOGIC::expand_first()
       error(((!_sim->is_first_expand()) ? (bDEBUG) : (bWARNING)),
 	    long_label() + ": " + subckt_name + " is not a subckt, forcing digital\n");
     }
-  }catch (Exception_Cant_Find&) {
+  }catch (Exception_Cant_Find&) { untested();
     error(((!_sim->is_first_expand()) ? (bLOG) : (bDEBUG)), 
 	  long_label() + ": can't find subckt: " + subckt_name + ", forcing digital\n");
   }
@@ -367,7 +369,7 @@ void DEV_LOGIC::expand_first()
   static NODE const* logic = node_dispatcher["wire"];
   if(OPT::default_logic) {
     logic = OPT::default_logic;
-  }else{
+  }else{ untested();
     unreachable();
   }
 
@@ -385,7 +387,7 @@ void DEV_LOGIC::expand_first()
 void DEV_LOGIC::expand()
 {
   ELEMENT::expand();
-  if(subckt()){
+  if(subckt()){ untested();
     subckt()->expand_();
   }else{
   }
@@ -393,7 +395,7 @@ void DEV_LOGIC::expand()
 /*--------------------------------------------------------------------------*/
 void DEV_LOGIC::tr_iwant_matrix()
 {
-  if (subckt()) {
+  if (subckt()) { untested();
     subckt()->tr_iwant_matrix();
   }else{
   }
@@ -412,26 +414,28 @@ void DEV_LOGIC::tr_begin()
   }
 #if 1
   n_(OUTNODE)->set_mode(moDIGITAL);
+  n_(OUTNODE)->tr_begin();
+  n_(OUTNODE)->set_mode(moDIGITAL);
 #else
-  if (!subckt()) {
+  if (!subckt()) { untested();
     _gatemode = moDIGITAL;
     n_(OUTNODE)->set_mode(_gatemode);
     _oldgatemode = _gatemode;
-  }else{
+  }else{ untested();
     _gatemode = (OPT::mode==moMIXED) ? moANALOG : OPT::mode;
     n_(OUTNODE)->set_mode(_gatemode);
     _oldgatemode = _gatemode;
     subckt()->tr_begin();
   }
-#endif
   n_(OUTNODE)->set_quality(qGOOD);
+#endif
 }
 /*--------------------------------------------------------------------------*/
 #if 0
 void DEV_LOGIC::tr_restore()
-{
+{ untested();
   ELEMENT::tr_restore();
-  if (!subckt()) {
+  if (!subckt()) { untested();
     _gatemode = moDIGITAL;
   }else{untested();
     _gatemode = (OPT::mode==moMIXED) ? moANALOG : OPT::mode;
@@ -449,7 +453,7 @@ void DEV_LOGIC::dc_advance()
     tr_unload();
     n_(OUTNODE)->set_mode(_gatemode);
     _oldgatemode = _gatemode;
-  }else{
+  }else{ untested();
   }
   switch (_gatemode) {
   case moUNKNOWN: unreachable(); break;
@@ -463,7 +467,7 @@ void DEV_LOGIC::dc_advance()
     if (n_(OUTNODE)->in_transit()) {
       //q_eval(); evalq is not used for DC
       n_(OUTNODE)->propagate();
-    }else{
+    }else{ untested();
     }
 #if 0
     break;
@@ -485,7 +489,7 @@ void DEV_LOGIC::tr_advance()
     tr_unload();
     n_(OUTNODE)->set_mode(_gatemode);
     _oldgatemode = _gatemode;
-  }else{
+  }else{ untested();
   }
   switch (_gatemode) {
   case moUNKNOWN: unreachable(); break;
@@ -521,7 +525,7 @@ void DEV_LOGIC::tr_regress()
     tr_unload();
     n_(OUTNODE)->set_mode(_gatemode);
     _oldgatemode = _gatemode;
-  }else{
+  }else{ untested();
   }
   switch (_gatemode) {
   case moUNKNOWN: unreachable(); break;
@@ -533,7 +537,7 @@ void DEV_LOGIC::tr_regress()
   case moDIGITAL:
 #endif
     q_eval();
-    if (n_(OUTNODE)->last_change_time() > _sim->_time0) {
+    if (n_(OUTNODE)->last_change_time() > _sim->_time0) { untested();
       n_(OUTNODE)->unpropagate();
       assert(_sim->_time0 < n_(OUTNODE)->final_time());
     }else if (_sim->_time0 >= n_(OUTNODE)->final_time()) {untested();
@@ -580,7 +584,7 @@ bool DEV_LOGIC::tr_needs_eval()const
 /*--------------------------------------------------------------------------*/
 #if 0
 void DEV_LOGIC::tr_queue_eval()
-{
+{ untested();
   switch (_gatemode) {
   case moUNKNOWN: unreachable(); break;
   case moMIXED:	  unreachable(); break;
@@ -608,7 +612,7 @@ bool DEV_LOGIC::tr_eval_digital()
   const MODEL_LOGIC* m = prechecked_cast<const MODEL_LOGIC*>(c->model());
   assert(m);
   _y[0].x = 0.;
-  _y[0].f1 = n_(OUTNODE)->to_analog(m);
+  _y[0].f1 = n_(OUTNODE)->lv() == lv11; // n_(OUTNODE)->to_analog(m);
   _y[0].f0 = 0.;
   _m0.x = 0.;
   _m0.c1 = 1./m->rs;
@@ -642,7 +646,7 @@ bool DEV_LOGIC::do_tr()
 /*--------------------------------------------------------------------------*/
 #if 0
 void DEV_LOGIC::tr_load()
-{
+{ untested();
   switch (_gatemode) {
   case moUNKNOWN: unreachable(); break;
   case moMIXED:   unreachable(); break;
@@ -682,7 +686,7 @@ void DEV_LOGIC::tr_unload()
 /*--------------------------------------------------------------------------*/
 #if 0
 TIME_PAIR DEV_LOGIC::tr_review()
-{
+{ untested();
   // not calling ELEMENT::tr_review();
 
   // q_accept();
@@ -711,8 +715,8 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 //  assert(_gatemode == moDIGITAL || _gatemode == moANALOG);
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
-  const MODEL_LOGIC* m = prechecked_cast<const MODEL_LOGIC*>(c->model());
-  assert(m);
+//  const MODEL_LOGIC* m = prechecked_cast<const MODEL_LOGIC*>(c->model());
+//  assert(m);
   /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
   /* Check quality and get node info to local array. */
   /* side effect --- generate digital values for analog nodes */
@@ -725,7 +729,6 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
     _lastchangenode = OUTNODE;		/* which node changed most recently */
     int lastchangeiter=n_(OUTNODE)->d_iter();/* iteration # when it changed */
     trace0(long_label().c_str());
-    trace2(n_(OUTNODE)->failure_mode().c_str(), OUTNODE, n_(OUTNODE)->quality());
     
     for (int ii = BEGIN_IN;  ii < net_nodes();  ++ii) {
       trace2("tracc", long_label(), ii);
@@ -735,7 +738,7 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
       if (n_(ii)->quality() < _quality) { untested();
 	_quality = n_(ii)->quality();
 	_failuremode = n_(ii)->failure_mode();
-      }else{
+      }else{ untested();
       }
 #endif
       if (n_(ii)->d_iter() >= lastchangeiter) {
@@ -772,7 +775,7 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 	    long_label().c_str(), _sim->iteration_tag(), _sim->_time0);
       _oldgatemode = _gatemode;
       _gatemode = moDIGITAL;
-    }else{
+    }else{ untested();
     }
     assert(_gatemode == moDIGITAL);
 #endif
@@ -827,10 +830,13 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 	    || future_state.lv_future() != n_(OUTNODE)->lv_future()) {
 	  double dly;
 	  if(_delay){
-	    dly = m->delay * *_delay;
+	    trace2("delay accept", long_label(), *_delay);
+	    dly = *_delay;
 	  }else{
 	    dly = c->_real_delay;
+	    trace2("no delay accept", long_label(), dly);
 	  }
+	  trace3("no delay accept", long_label(), dly, future_state);
 	  n_(OUTNODE)->set_event(dly, future_state, this);
 	  //assert(future_state == n_(OUTNODE).lv_future());
 	  if (_lastchangenode == OUTNODE) {untested();
@@ -852,7 +858,7 @@ void DEV_LOGIC::accept(SIM_PHASE Ph)
 /*--------------------------------------------------------------------------*/
 void DEV_LOGIC::ac_iwant_matrix()
 {
-  if (subckt()) {
+  if (subckt()) { untested();
     subckt()->ac_iwant_matrix();
   }else{
   }
@@ -869,6 +875,21 @@ void DEV_LOGIC::ac_begin()
 /*--------------------------------------------------------------------------*/
 double DEV_LOGIC::tr_probe_num(const std::string& what)const
 {
+  auto* c = dynamic_cast<const COMMON_LOGIC_*>(common());
+  if(what == "unit"){
+    if(!c){
+      return NOT_VALID;
+    }else{
+      return c->time_unit();
+    }
+  }else if(what == "delay"){
+    if(!c){ untested();
+      return NOT_VALID;
+    }else{ untested();
+      return c->_real_delay;
+    }
+  }else{
+  }
   return n_(OUTNODE)->tr_probe_num(what);
 }
 /*--------------------------------------------------------------------------*/

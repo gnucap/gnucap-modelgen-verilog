@@ -26,10 +26,10 @@
  */
 //testing=none
 #include "globals.h"
-#include "e_logicnode.h"
+#include "e_logicnode__.h"
 #include "e_subckt.h"
 #include "e_logicmod.h"
-#include "e_logic.h"
+#include "e_logic__.h"
 #include "u_xprobe.h"
 #include "e_elemnt.h"
 /*--------------------------------------------------------------------------*/
@@ -45,14 +45,14 @@ public:
   explicit DEV_A_D(const DEV_A_D& p);
 	   ~DEV_A_D()			{--_count;}
 private: // override virtuals
-  char	   id_letter()const override	{return '\0';}
-  std::string value_name()const override{return "";}
-  bool	   print_type_in_spice()const override{return true;}
+  char	   id_letter()const override	{ untested();return '\0';}
+  std::string value_name()const override{ untested();return "";}
+  bool	   print_type_in_spice()const override{ untested();return true;}
   std::string dev_type()const override	{return "c_a_d";}
-  int	   tail_size()const override	{return 2;}
+  int	   tail_size()const override	{ untested();return 2;}
   int	   max_nodes()const override	{return 2;}
   int	   min_nodes()const override	{return 2;}
-  int	   matrix_nodes()const override	{return 2;}
+  int	   matrix_nodes()const override	{ untested();return 2;}
   int	   net_nodes()const override	{return _net_nodes;}
 
   CARD*	   clone()const override	{return new DEV_A_D(*this);}
@@ -88,12 +88,12 @@ private: // override virtuals
 		{untested(); error(bWARNING, long_label() + ": no logic in AC analysis\n");}
   void	   do_ac()override		{untested();}
   void	   ac_load()override		{untested();}
-  COMPLEX  ac_involts()const override	{unreachable(); return 0.;}
-  COMPLEX  ac_amps()const override	{unreachable(); return 0.;}
+  COMPLEX  ac_involts()const override	{ untested();unreachable(); return 0.;}
+  COMPLEX  ac_amps()const override	{ untested();unreachable(); return 0.;}
   XPROBE   ac_probe_ext(const std::string& what)const override
-					{return n_(OUTNODE)->ac_probe_ext(what);}
+					{ untested();return n_(OUTNODE)->ac_probe_ext(what);}
 
-  std::string port_name(int i)const override {
+  std::string port_name(int i)const override { untested();
     assert(i >= 0);
     assert(i < 2);
     static std::string names[] = {"out", "in"};
@@ -128,6 +128,9 @@ DEV_A_D::DEV_A_D(const DEV_A_D& p)
     assert(_nodes[ii] == p._nodes[ii]);
   }
   ++_count;
+
+  trace1("DEV_A_D::DEV_A_D", common()->modelname());
+  assert(common()->modelname() == p.common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_A_D::expand_first()
@@ -142,6 +145,7 @@ void DEV_A_D::expand_first()
 /*--------------------------------------------------------------------------*/
 void DEV_A_D::expand()
 {
+  trace1("DEV_D_A::expand0", common()->modelname());
   ELEMENT::expand();
   const COMMON_LOGIC* c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
@@ -150,10 +154,11 @@ void DEV_A_D::expand()
   c = prechecked_cast<const COMMON_LOGIC*>(common());
   assert(c);
   const MODEL_LOGIC* m = dynamic_cast<const MODEL_LOGIC*>(c->model());
-  if (!m) {
+  if (!m) { untested();
     throw Exception_Model_Type_Mismatch(long_label(), c->modelname(), "logic family (LOGIC)");
   }else{
   }
+  trace1("DEV_D_A::expand1", common()->modelname());
 }
 /*--------------------------------------------------------------------------*/
 void DEV_A_D::map_nodes()
@@ -165,7 +170,9 @@ void DEV_A_D::map_nodes()
 void DEV_A_D::tr_begin()
 {
   ELEMENT::tr_begin();
-  n_(OUTNODE)->set_quality(qGOOD);
+//  n_(OUTNODE)->set_quality(qGOOD);
+  n_(OUTNODE)->set_mode(moDIGITAL);
+  n_(OUTNODE)->tr_begin();
   n_(OUTNODE)->set_mode(moDIGITAL);
 }
 /*--------------------------------------------------------------------------*/
@@ -220,7 +227,7 @@ void DEV_A_D::tr_load()
 }
 /*--------------------------------------------------------------------------*/
 void DEV_A_D::tr_unload()
-{
+{ untested();
 }
 /*--------------------------------------------------------------------------*/
 TIME_PAIR DEV_A_D::tr_review()
@@ -235,7 +242,7 @@ TIME_PAIR DEV_A_D::tr_review()
 void DEV_A_D::to_logic(node_l& n, MODEL_LOGIC const* f, node_t& in)
 {
   double input = in->v0();
-//  if (n->is_analog()){
+//  if (n->is_analog()){ untested();
     n->set_a_iter();
 //  }else{ untested();
 //    unreachable();
@@ -333,7 +340,7 @@ void DEV_A_D::to_logic(node_l& n, MODEL_LOGIC const* f, node_t& in)
 #if 0
 	  if (diff < dt/(process()->mr * process()->rise)) { untested();
 	    n->set_quality(qBAD);
-	  }else{
+	  }else{ untested();
 	    // n->dont_set_quality("continuing good rise");
 	  }
 #endif
@@ -373,7 +380,7 @@ void DEV_A_D::to_logic(node_l& n, MODEL_LOGIC const* f, node_t& in)
 	case lvFALLING:
 	  if (-diff < dt/(process()->mf * process()->fall)) { untested();
 	    /* n->set_quality(qBAD); */
-	  }else{
+	  }else{ untested();
 	    // n->dont_set_quality("continuing good fall");
 	  }
 	  break;
@@ -470,16 +477,17 @@ void DEV_A_D::tr_accept()
 /*--------------------------------------------------------------------------*/
 int DEV_A_D::_count = -1;
 /*--------------------------------------------------------------------------*/
+#define COMMON_LOGIC COMMON_LOGIC_
 class LOGIC_NONE : public COMMON_LOGIC {
 private:
   explicit LOGIC_NONE(const LOGIC_NONE&p):COMMON_LOGIC(p){++_count;}
   COMMON_COMPONENT* clone()const override {return new LOGIC_NONE(*this);}
 public:
   explicit LOGIC_NONE(int c=0)		  :COMMON_LOGIC(c) {}
-  LOGICVAL logic_eval(const node_l*, int)const override {untested();
+  LOGICVAL logic_eval(const node_l*, int)const override { untested();
     return lvUNKNOWN;
   }
-  std::string name()const override	  {untested();return "error";}
+  std::string name()const override	  { untested();return "error";}
 };
 /*--------------------------------------------------------------------------*/
 LOGIC_NONE c_buf(CC_STATIC);
@@ -487,17 +495,32 @@ DEV_A_D d_buf(&c_buf);
 DISPATCHER<CARD>::INSTALL dd_buf(&device_dispatcher, "c_a_d", &d_buf);
 }
 /*--------------------------------------------------------------------------*/
-static bool newly_stable[lvUNKNOWN+1][lvUNKNOWN+1] = { // oldlv, _lv
+static bool newly_stable[lvXX+1][lvXX+1] = { // oldlv, _lv
   /*	   s0	  rise   fall	s1     u */
   /* s0 */{false, false, false, true,  false},
   /*rise*/{false, false, false, true,  false},
   /*fall*/{true,  false, false, false, false},
   /* s1 */{true,  false, false, false, false},
+
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
+  /* u  */{true,  false, false, true,  false},
   /* u  */{true,  false, false, true,  false}
 };
 /*--------------------------------------------------------------------------*/
+/*--------------------------------------------------------------------------*/
 inline bool LOGIC_NODE::just_reached_stable()const
-{
+{ untested();
   return newly_stable[old_lv()][lv()];
 }
 /*--------------------------------------------------------------------------*/

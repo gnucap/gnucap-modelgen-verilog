@@ -1,5 +1,5 @@
 test #() dut (\1 , clk);
-ground gnd
+ground gnd;
 vsine #(.ampl(-1),.freq(1e9)) vv (\1 , gnd);
 vpulse #(.val0(0),.val1(5),.width(100p),.period(200p)) v1 (aclk, gnd);
 nand #(.delay(20),.model("logic")) n1 (clk, aclk);
@@ -79,5 +79,5 @@ n1: can't find subckt: logicnand1, forcing digital
 Gnucap   System status
 iterations: op=0, dc=0, tran=216, fourier=0, total=288
 transient timesteps: accepted=67, rejected=5, total=72
-nodes: user=3, subckt=0, model=3, total=6
-dctran density=30.6%, ac density=30.6%
+nodes: user=2, subckt=0, model=3, total=5
+dctran density=36.0%, ac density=36.0%

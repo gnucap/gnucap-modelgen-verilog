@@ -24,6 +24,7 @@ module dut (.p(p));
 endmodule // dut
 
 dut #() d (.p(p));
+print dc v(p);
 #           v(p)      
  0.         8.        
 Gnucap   System status

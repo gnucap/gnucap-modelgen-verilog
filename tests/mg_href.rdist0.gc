@@ -1,8 +1,8 @@
-attach ./modelgen_0.so
+attach ./modelgen_2.so
 
 verilog
 
-`modelgen
+`modelgen test_href_r0
 module test_href1(p, n);
 	electrical p, n;
 	inout p, n;
@@ -15,11 +15,12 @@ module test_href1(p, n);
 		$strobe("R in %s is %f", $simparam$str("instance"), R);
 	end
 endmodule
+`endmodelgen
 
 list
 
-!make test_href1.so > /dev/null
-attach ./test_href1.so
+!make test_href_r0.so > /dev/null
+attach ./test_href_r0.so
 
 module numbers();
   parameter real p = 1;
