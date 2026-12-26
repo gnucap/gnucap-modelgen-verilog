@@ -1044,13 +1044,11 @@ COMPONENT* LANG_VERILOG::parse_paramset_(CS& cmd, BASE_SUBCKT* x)
 /*--------------------------------------------------------------------------*/
 #if 1
 class CMD_NODE_DECL : public CMD {
-  mutable node_t _n;
+  NODE* _n{nullptr};
 public:
   explicit CMD_NODE_DECL() : CMD() {}
   explicit CMD_NODE_DECL(NODE* t) : CMD() {_n = t;}
-  explicit CMD_NODE_DECL(CMD_NODE_DECL const& p) : CMD(p) {
-    _n = p._n.n_();
-  }
+  explicit CMD_NODE_DECL(CMD_NODE_DECL const& p) : CMD(p), _n(p._n) { untested(); }
   CMD* clone()const override {return new CMD_NODE_DECL(*this);}
   void do_it(CS& cmd, CARD_LIST* Scope)override {
     if(Scope == &CARD_LIST::card_list){
@@ -1066,17 +1064,10 @@ public:
 
     name = parse_identifier(cmd, "");
     trace3("NODE_DECL", type, name, cmd.tail());
-    _n.new_node(name, this);
     set_label(name);
 
     NODE* n = Scope->nodes()->new_node(name);
-    assert(_n.n_());
-    assert(_n.n_()->type_number()!=INVALID_NODE);
-    assert(!n->n_(0).n_());
-    int uu = n->n_(0).e_();
-    n->n_(0).set_type(_n.n_());
-    assert( uu == n->n_(0).e_());
-    // n->n_(0).set_used();
+    n->n_(0).set_type(_n);
 
     // int s = param_count();
     // try{ untested();
@@ -1091,8 +1082,8 @@ public:
   // std::string dev_type()const override {return _type;}
   // void expand_first()override;
 public: // connection
-  node_t& n_(int i)const override { assert(!i); return _n; }
-  std::string dev_type()const override { return _n.n_()->short_label(); }
+//  node_t& n_(int i)const override { assert(!i); return _n; }
+  std::string dev_type()const override { return _n->short_label(); }
 private:
 //  int type_number()const override {return _disc_idx;}
 }node_decl;
