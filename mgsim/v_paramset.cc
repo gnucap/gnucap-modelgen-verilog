@@ -588,13 +588,13 @@ void PARAMSET::expand_first()
   dev->expand_first();
 
   assert(net_nodes() == dev->net_nodes());
-  for(int i = 0; i < net_nodes(); ++i) {
-    NODE* n = dev->n_(i).n_();
-    if(dynamic_cast<NODE_TYPE const*>(n)){
+  for(int i = 0; i < net_nodes(); ++i) { untested();
+    NODE* n = dev->n_(i).operator->();
+    if(dynamic_cast<NODE_TYPE const*>(n)){ untested();
       trace3("paramset. got nodes type", long_label(), i, n->short_label());
       n_(i).set_type(n);
     }else if(n){ untested();
-    }else{
+    }else{ untested();
     }
     if(dev->n_(i).is_used()) {
       n_(i).set_used();

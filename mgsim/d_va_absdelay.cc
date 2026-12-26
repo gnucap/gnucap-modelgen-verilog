@@ -477,7 +477,7 @@ void DELAY::expand()
 
   if(!_ctrl_in) {
 //  }else if(linear_input){ untested();
-  }else if (!n_(input_idx()).n_()) {
+  }else if (!n_(input_idx())) {
     trace1("expand nmn", input_idx());
     n_(input_idx()).new_model_node(".input", this);
   }else{ untested();

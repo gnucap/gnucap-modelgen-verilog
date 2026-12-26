@@ -1144,14 +1144,20 @@ public:
   void accept(CARD* d=nullptr);
 
   operator node_t&(){return _ln;}
+
+private:
+  node_l& ln() {
+    node_t const& nn = _ln;
+    assert(prechecked_cast<LOGIC_NODE const*>(nn.n_()));
+    return reinterpret_cast<node_l&>(_ln);
+  }
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
 {
   if(!d){incomplete();}
   if(_set){
-    assert(prechecked_cast<LOGIC_NODE*>(_ln.n_()));
-    node_l& nl = reinterpret_cast<node_l&>(_ln);
+    node_l& nl = ln();
     nl->set_mode(moDIGITAL); // assert?..
     double delay = 1e-20; // hack, incomplete.
 

@@ -51,9 +51,9 @@ public:
 private:
   node_t& n_(int i)const override {assert(i<MAX_DISCIPLINES); return _nodes[i];}
   int max_nodes()const override {return MAX_DISCIPLINES;}
-  bool node_is_connected(int i)const override {return n_(i).n_();}
+  bool node_is_connected(int i)const override { untested(); return n_(i);}
   std::string port_name(int)const override {unreachable(); return "";}
-  const std::string port_value(int i)const override { return n_(i).n_()?n_(i).n_()->short_label():"??";}
+  const std::string port_value(int i)const override { return n_(i)?n_(i)->short_label():"??";}
   CARD* clone()const override {return new CONNECT_RULES(*this);}
   bool is_device()const override {return false;}
   bool print_type_in_spice()const override {return false;}
@@ -121,8 +121,8 @@ void CONNECT_RULES::expand()
       int r = n->user_number();
 
       trace3("resolveto", i1, i2, r);
-      n_(i1).n_()->n_(i2) = n_(r).n_();
-      n_(i2).n_()->n_(i1) = n_(r).n_();
+      n_(i1)->n_(i2) = n_(r).operator->();
+      n_(i2)->n_(i1) = n_(r).operator->();
     }
   }
 }

@@ -1263,7 +1263,7 @@ CARD* LANG_VERILOG::parse_node(CS& cmd, NODE* N) const
 
   if(!u->n_(0)) { untested();
     u->n_(0).set_type(N);
-  }else if(u->n_(0).n_()->type_number() == N->type_number()){
+  }else if(u->n_(0)->type_number() == N->type_number()){ untested();
   }else{ untested();
     incomplete();
 //    u->set_disc(type_number());
@@ -1661,8 +1661,8 @@ void LANG_VERILOG::print_command(OMSTREAM& o, const DEV_DOT* x)
     }else{
     }
     o << '\n';
-  }else if(tt == "discipline") {
-    print_discipline(o, x->n_(0).n_());
+  }else if(tt == "discipline") { untested();
+    print_discipline(o, x->n_(0).type());
     o << ";\n";
   }else if(int pc = x->param_count()) { untested();
     for(int i = 0; i < pc; ++i){ untested();

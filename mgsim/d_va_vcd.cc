@@ -88,6 +88,7 @@ private: // override virtuals
   node_t& n_(int i)const override {
     assert(_nodes); assert(i>=0); assert(i<17); return _nodes[i];
   }
+  node_t const& cn_(int i)const { return n_(i); }
   std::string port_name(int i)const override {
     return "n" + std::to_string(i);
   }
@@ -319,7 +320,7 @@ void DEV_VCDDUMP::dump_signal_names()
   }
   _out << "$scope module " << ll << " $end\n";
   for (int i = 0; i < matrix_nodes(); ++i) {
-    if(dynamic_cast<LOGIC_NODE const*>(n_(i).n_())){
+    if(dynamic_cast<LOGIC_NODE_BASE const*>(((node_t const&)n_(i)).n_())){
       _out << "$var wire 1 ";
     }else{
       _out << "$var real 64 ";
@@ -376,7 +377,7 @@ void DEV_VCDDUMP::tr_advance()
   assert(int(_change.size()) == matrix_nodes());
   for(int i=0; i<matrix_nodes(); ++i){
     _change[i] = false;
-    if (auto l = dynamic_cast<LOGIC_NODE*>(n_(i).n_())) {
+    if (auto l = dynamic_cast<LOGIC_NODE_BASE*>(n_(i).operator->())) {
       bool is_final = l->final_time() == _sim->_time0;
       bool is_lct   = l->last_change_time() == _sim->_time0;
 
@@ -410,7 +411,7 @@ void DEV_VCDDUMP::tr_regress()
   COMPONENT::tr_regress();
   bool q = false;
   for(int i=0; i<matrix_nodes(); ++i){
-    auto l = dynamic_cast<LOGIC_NODE const*>(n_(i).n_());
+    auto l = dynamic_cast<LOGIC_NODE const*>(n_(i).operator->());
     if (!l){
       q = true;
     }else if(l->in_transit()) {
@@ -458,7 +459,7 @@ void DEV_VCDDUMP::tr_accept()
 
       for (int i = 0;  i < matrix_nodes();  ++i) {
 	//      _out << n_(i)->long_label() << "\n";
-	auto l = dynamic_cast<LOGIC_NODE_BASE const*>(n_(i).n_());
+	auto l = dynamic_cast<LOGIC_NODE_BASE const*>(cn_(i).n_());
 	if(!l){
 	  _out << "r" << real_value(n_(i).v0()) << " " << _codes[i] << "\n";
 	} else {
@@ -479,7 +480,7 @@ void DEV_VCDDUMP::tr_accept()
     _out << "#" << ticks << "\n";
 
     for (int i = 0;  i < matrix_nodes();  ++i) {
-      auto l = dynamic_cast<LOGIC_NODE_BASE const*>(n_(i).n_());
+      auto l = dynamic_cast<LOGIC_NODE_BASE const*>(cn_(i).n_());
       if(!l){
 	_out << "r" << real_value(n_(i).v0()) << " " << _codes[i] << "\n";
       }else if(_change[i]){

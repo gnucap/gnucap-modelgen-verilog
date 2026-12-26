@@ -106,9 +106,11 @@ static void make_one_node_load(std::ostream& o, Node const& V)
     o__ "/*const*/ va::LNR _v_" << V.code_name() <<
       "(m->n_(MOD__::" << V.code_name() << ")); // load\n";
   }else{
-    o__ "if(m->n_(MOD__::" << V.code_name() << ").n_() == &ground_node){\n";
+    o__ "#ifndef NDEBUG\n";
+    o__ "if(m->n_(MOD__::" << V.code_name() << ").type() == &ground_node){\n";
     o____ "incomplete();\n";
     o__ "}\n";
+    o__ "#endif\n";
     o__ "/*const*/ va::LNR _v_" << V.code_name() <<
       "(m->n_(MOD__::" << V.code_name() << ")); // load. unused?\n";
   }

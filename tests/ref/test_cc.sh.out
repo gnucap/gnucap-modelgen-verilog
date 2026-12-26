@@ -138,9 +138,9 @@ void map_sckt_nodes(CARD_LIST* l, node_t* nodes)
       auto& cni = (**ci).n_(ii);
       if(cni.e_() == INVALID_NODE){
       // }else if(nodes[cni.e_()].is_grounded()){ untested();
-      }else if(dynamic_cast<CURRENT_CTRL const*>(nodes[cni.e_()].n_())){
+      }else if(dynamic_cast<CURRENT_CTRL const*>(nodes[cni.e_()].operator->())){
         trace2("msn0a", (**ci).long_label(), ii);
-        cni = nodes[cni.e_()].n_(); // HACK, later.
+        cni = nodes[cni.e_()].operator->(); // HACK, later.
       }else{
         cni.map_subckt_node(nodes, nullptr);
       }
@@ -1401,14 +1401,20 @@ public:
   void accept(CARD* d=nullptr);
 
   operator node_t&(){return _ln;}
+
+private:
+  node_l& ln() {
+    node_t const& nn = _ln;
+    assert(prechecked_cast<LOGIC_NODE const*>(nn.n_()));
+    return reinterpret_cast<node_l&>(_ln);
+  }
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
 {
   if(!d){incomplete();}
   if(_set){
-    assert(prechecked_cast<LOGIC_NODE*>(_ln.n_()));
-    node_l& nl = reinterpret_cast<node_l&>(_ln);
+    node_l& nl = ln();
     nl->set_mode(moDIGITAL); // assert?..
     double delay = 1e-20; // hack, incomplete.
 
@@ -5490,9 +5496,9 @@ void map_sckt_nodes(CARD_LIST* l, node_t* nodes)
       auto& cni = (**ci).n_(ii);
       if(cni.e_() == INVALID_NODE){
       // }else if(nodes[cni.e_()].is_grounded()){ untested();
-      }else if(dynamic_cast<CURRENT_CTRL const*>(nodes[cni.e_()].n_())){
+      }else if(dynamic_cast<CURRENT_CTRL const*>(nodes[cni.e_()].operator->())){
         trace2("msn0a", (**ci).long_label(), ii);
-        cni = nodes[cni.e_()].n_(); // HACK, later.
+        cni = nodes[cni.e_()].operator->(); // HACK, later.
       }else{
         cni.map_subckt_node(nodes, nullptr);
       }
@@ -6753,14 +6759,20 @@ public:
   void accept(CARD* d=nullptr);
 
   operator node_t&(){return _ln;}
+
+private:
+  node_l& ln() {
+    node_t const& nn = _ln;
+    assert(prechecked_cast<LOGIC_NODE const*>(nn.n_()));
+    return reinterpret_cast<node_l&>(_ln);
+  }
 };
 /*--------------------------------------------------------------------------*/
 inline void LNR::accept(CARD* d)
 {
   if(!d){incomplete();}
   if(_set){
-    assert(prechecked_cast<LOGIC_NODE*>(_ln.n_()));
-    node_l& nl = reinterpret_cast<node_l&>(_ln);
+    node_l& nl = ln();
     nl->set_mode(moDIGITAL); // assert?..
     double delay = 1e-20; // hack, incomplete.
 

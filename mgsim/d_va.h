@@ -348,7 +348,8 @@ static int count_pot_nodes(const node_t nodes[], int n_max)
   int i = 0;
   for(; i<n_max; ++i){
     node_t* nh = const_cast<node_t*>(&nodes[i]);
-    if(dynamic_cast<CURRENT_CTRL const*>(root(nh)->n_())){
+    if(dynamic_cast<CURRENT_CTRL const*>(root(nh)->operator->())){
+     // if(dynamic_cast<CURRENT_CTRL const*>(nh->operator->())) ?
       break;
     }else{
     }
@@ -383,7 +384,7 @@ void DEV_CPOLY_G::set_parameters(const std::string& Label, CARD *Owner,
     _input.resize(n_nodes - pot_nodes);
 
     if((pot_nodes == 2 && _n_current_inputs )|| _n_current_inputs == 1){
-      auto cc = prechecked_cast<CURRENT_CTRL const*>(root(&nodes[pot_nodes])->n_());
+      auto cc = prechecked_cast<CURRENT_CTRL const*>(nodes[pot_nodes].operator->());
       assert(cc);
       assert(cc->short_label().size());
       if(cc->short_label() == short_label()){
