@@ -10,15 +10,15 @@ test_ddt7 #() dut(\1 ,\0 ,3,\0 );
  0.8175    -0.4557     0.         3.        
  1.         0.         0.         3.        
 #Freq       vm(1)      vm(3)      vp(1)      vp(3)     
-open circuit: internal node 3
+open circuit in 3 (3)
  1.         0.5        0.         0.         0.        
-open circuit: internal node 3
+open circuit in 3 (3)
  2.         0.5        0.         0.         0.        
-open circuit: internal node 3
+open circuit in 3 (3)
  4.         0.5        0.         0.         0.        
-open circuit: internal node 3
+open circuit in 3 (3)
  8.         0.5        0.         0.         0.        
-open circuit: internal node 3
+open circuit in 3 (3)
  16.        0.5        0.         0.         0.        
 Gnucap   System status
 iterations: op=0, dc=0, tran=24, fourier=0, total=37

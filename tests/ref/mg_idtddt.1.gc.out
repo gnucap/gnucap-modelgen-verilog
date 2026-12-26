@@ -1,8 +1,8 @@
 @precalc:qgs 0
 #Freq       vm(1)      vm(2)      vp(1)      vp(2)     
-open circuit: internal node 5
+open circuit in 2 (5)
  1.         0.         0.         0.         0.        
-open circuit: internal node 5
+open circuit in 2 (5)
  10.        0.         0.         0.         0.        
 @precalc:qgs 0
 #           v(1)       v(2)       qgs(d)    

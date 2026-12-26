@@ -17,32 +17,32 @@ d.R5: ambiguous resistor: "vams resistor, plain"
  2.         5.         2.         4.5974     3.6348     4.5974     3.5423     3.6931     6.        
  2.25       5.         2.25       4.2916     2.4        4.2916     3.2012     3.1421     6.        
  2.5        5.         2.5        1.7997     0.95409    1.7997     2.5056     2.4944     142.      
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
-open circuit: internal node 115
-open circuit: internal node 117
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
+open circuit in 5 (115)
+open circuit in 3 (117)
  2.75       5.         2.75       0.70836    0.56003    0.70836    1.8579     1.7988     117.      
  3.         5.         3.         0.40263    0.33713    0.40263    1.3069     1.4577     6.        
  3.25       5.         3.25       0.22621    0.19496    0.22621    0.8526     1.2594     6.        
